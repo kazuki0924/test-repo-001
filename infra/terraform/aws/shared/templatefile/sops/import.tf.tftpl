@@ -1,0 +1,32 @@
+# imports need to be in root module
+# refs: https://developer.hashicorp.com/terraform/language/import
+# NOTE: run `terragrunt init` to generate all terragrunt files after making changes and before running `terragrunt plan` or `terragrunt apply`
+
+%{~ if sops_kms_exists == "true" ~}
+
+# [KMS (Key Management)]
+import {
+  to = module.sops.aws_kms_key.sops[0]
+  id = "${sops_kms_key_id}"
+}
+
+import {
+  to = module.sops.aws_kms_alias.primary[0]
+  id = "alias/${kms_sops_alias_primary}"
+}
+
+  %{~ if create_kms_replica == "true" ~}
+
+import {
+  to = module.sops.aws_kms_replica_key.sops[0]
+  id = "${sops_kms_key_id}"
+}
+
+import {
+  to = module.sops.aws_kms_alias.replica[0]
+  id = "alias/${kms_sops_alias_replica}"
+}
+
+  %{~ endif ~}
+
+%{~ endif ~}

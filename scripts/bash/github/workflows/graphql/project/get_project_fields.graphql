@@ -1,0 +1,46 @@
+query Node($projectItemId: ID!, $endCursor: String) {
+  node(id: $projectItemId) {
+    ... on ProjectV2Item {
+      project {
+        fields(first: 20, after: $endCursor) {
+          pageInfo {
+            hasNextPage
+            endCursor
+          }
+          nodes {
+            ... on ProjectV2Field {
+              id
+              name
+            }
+            ... on ProjectV2IterationField {
+              id
+              name
+              configuration {
+                iterations {
+                  startDate
+                  id
+                  title
+                  duration
+                }
+                completedIterations {
+                  startDate
+                  id
+                  title
+                  duration
+                }
+              }
+            }
+            ... on ProjectV2SingleSelectField {
+              id
+              name
+              options {
+                id
+                name
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

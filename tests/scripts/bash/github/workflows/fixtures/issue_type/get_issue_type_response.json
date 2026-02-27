@@ -1,0 +1,36 @@
+[
+  {
+    "data": {
+      "organization": {
+        "issueTypes": {
+          "pageInfo": {
+            "endCursor": "NQ",
+            "hasNextPage": false
+          },
+          "nodes": [
+            {
+              "id": "IT_kwDOBNoyCc4A3P6t",
+              "name": "Task"
+            },
+            {
+              "id": "IT_kwDOBNoyCc4A3P6x",
+              "name": "Bug"
+            },
+            {
+              "id": "IT_kwDOBNoyCc4A3P60",
+              "name": "Feature"
+            },
+            {
+              "id": "IT_kwDOBNoyCc4BlLxj",
+              "name": "Icebox"
+            },
+            {
+              "id": "IT_kwDOBNoyCc4BlLxk",
+              "name": "Documentation"
+            }
+          ]
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Automation for when a Issue Type is changed
+# ---
+# IssueのType変更をトリガーに実行されるワークフロー
+
+name: 502-pm-on-issue-typed
+
+run-name: pm-on-issue-typed
+on:
+  issues:
+    types:
+      # 2026/2時点: 最新のGitHub Issueの機能に対してVSCodeのGitHub Actions拡張が参照するJSON Schemaの更新が追いついていないためバリデーションエラーが出るものの、実際には動くので無視してください
+      - typed
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  issues: write
+  models: read
+  contents: read
+
+jobs:
+  issues-typed-feat-bug-docs-etc:
+    name: issues-typed-feat-bug-docs-etc
+    # デフォルトの'Task'とユーザー作成の'Icebox'は着手前の作業という扱いのため、ブランチ作成の対象外とする
+    if: github.event.issue.type.name != 'Task' && github.event.issue.type.name != 'Icebox'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      # Issueタイトルに日本語が含まれているかを確認
+      - name: Check for Japanese characters in Issue title
+        id: japanese_check
+        env:
+          # 2026/2時点: 最新のGitHub Issueの機能に対してVSCodeのGitHub Actions拡張の更新が追いついていないためバリデーションエラーが出るものの、実際には動くので無視してください
+          ISSUE_TITLE: "${{ github.event.issue.title }}"
+        run: |
+          bash ./scripts/bash/github/actions/check_if_string_contains_japanese.sh "${ISSUE_TITLE}"
+
+      # Issueタイトルに日本語が含まれている場合、`actions/ai-inference`を使って英訳する
+      - name: Run AI translation
+        id: translation
+        if: steps.japanese_check.outputs.string_contains_japanese == 'true'
+        uses: actions/ai-inference@v1.0.0
+        with:
+          # 2026/2時点: 最新のGitHub Issueの機能に対してVSCodeのGitHub Actions拡張の更新が追いついていないためバリデーションエラーが出るものの、実際には動くので無視してください
+          prompt: "Translate the following text into English, but keep the string until the first `:` as is if that part is in English. Otherwise translate the whole text: ${{ github.event.issue.title }}"
+
+      # IssueのTypeが変更されたときに、IssueのTypeに応じたbranch作成コマンド群をコメントする
+      - name: Add comment to Issue
+        env:
+          ISSUE_TYPE: ${{ github.event.issue.type.name }} # Feature, Bug, or Task
+          # 2026/2時点: 最新のGitHub Issueの機能に対してVSCodeのGitHub Actions拡張の更新が追いついていないためバリデーションエラーが出るものの、実際には動くので無視してください
+          # Issueタイトルが英語の場合はそのまま使用する
+          ISSUE_TITLE: ${{ steps.japanese_check.outputs.string_contains_japanese == 'true' && steps.translation.outputs.response || github.event.issue.title }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash ./scripts/bash/github/workflows/issues_comment_branch_creation_commands.sh
+
+  issues-typed-icebox:
+    name: issues-typed-icebox
+    runs-on: ubuntu-24.04
+    # Only run if the issue type is changed to Icebox
+    # 2026/2時点: 最新のGitHub Issueの機能に対してVSCodeのGitHub Actions拡張の更新が追いついていないためバリデーションエラーが出るものの、実際には動くので無視してください
+    if: github.event.issue.type.name == 'Icebox'
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Authenticate with GitHub App
+        uses: actions/create-github-app-token@v2.2.1
+        id: app-token
+        with:
+          app-id: ${{ vars.GH_APP_PLATFORM_INSTALLATION_ACCESS_TOKEN_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PLATFORM_INSTALLATION_ACCESS_TOKEN_PRIVATE_KEY }}
+
+      - name: Extract and set GH_ORG and GH_REPO_NAME from "owner/repo" string
+        env:
+          OWNER_REPO: ${{ github.repository }}
+        run: bash ./scripts/bash/github/actions/set_owner_repo_vars.sh
+
+      #  Issueのtypeが'Icebox'に変更されたときに、GitHub Project ItemのStatus Fieldを'Icebox'に更新する
+      - name: Update Project Item Status Field to Icebox
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_ORG: ${{ env.GH_ORG }}
+          GH_REPO_NAME: ${{ env.GH_REPO_NAME }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          PROJECT_ITEM_STATUS: Icebox
+        run: bash ./scripts/bash/github/workflows/projects_update_status.sh

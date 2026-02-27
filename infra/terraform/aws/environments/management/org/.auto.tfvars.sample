@@ -1,0 +1,45 @@
+organizational_units = {
+  units = [
+    {
+      name_short                       = "project-a"
+      use_name_short_for_resource_name = true
+    }
+  ]
+}
+
+iam_admin_user = {
+  use_name_short_for_resource_name = true
+  account_alias                    = "my-org-0123456789"
+}
+
+delegated_administrators = {
+  administrators = [
+    # {
+    #   account_name_short = "platform"          # account変数で定義したname_shortを指定
+    #   service_principal  = "sso.amazonaws.com" # 委任するAWSサービスのサービスプリンシパル
+    # }
+  ]
+}
+
+account = {
+  accounts = [
+    {
+      name_short                       = "project-a-dev"
+      use_name_short_for_resource_name = true
+      email                            = "your-email+project-a-dev@example.com"
+      ou_name_short                    = "project-a"
+    },
+    # {
+    #   name_short                       = "project-a-stg"
+    #   use_name_short_for_resource_name = true
+    #   email                            = "your-email+project-a-stg@example.com"
+    #   ou_name_short                    = "project-a"
+    # },
+    # {
+    #   name_short                       = "project-a-prod"
+    #   use_name_short_for_resource_name = true
+    #   email                            = "your-email+project-a-prod@example.com"
+    #   ou_name_short                    = "project-a"
+    # }
+  ]
+}

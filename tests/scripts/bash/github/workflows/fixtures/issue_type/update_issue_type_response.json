@@ -1,0 +1,12 @@
+{
+  "data": {
+    "updateIssueType": {
+      "issueType": {
+        "id": "IT_kwDOBNoyCc4BlmSm",
+        "name": "Hoge",
+        "description": "updated description",
+        "color": "RED"
+      }
+    }
+  }
+}

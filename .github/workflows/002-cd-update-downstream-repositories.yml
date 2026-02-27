@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Syncs all files from this repository to a specified target repository using rsync and creates a pull request
+# ---
+# rsyncを使用してこのrepositoryのすべてのファイルを指定されたターゲットrepositoryに同期し、プルリクエストを作成する
+
+name: 002-cd-update-downstream-repositories
+
+run-name: cd-update-downstream-repositories
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_repo:
+        description: "Target repository in 'owner/repo' format"
+        required: true
+        type: string
+      target_base_branch:
+        description: "Base branch in the target repository"
+        required: true
+        default: main
+        type: string
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  update-downstream-repositories:
+    name: update-downstream-repositories
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      # ターゲットrepositoryの "owner/repo" 形式からオーナーとrepository名を抽出する
+      - name: Extract target owner and repo name
+        id: extract-target
+        env:
+          TARGET_REPO: ${{ github.event.inputs.target_repo }}
+        run: |
+          echo "owner=${TARGET_REPO%%/*}" >> "${GITHUB_OUTPUT}"
+          echo "repo=${TARGET_REPO##*/}" >> "${GITHUB_OUTPUT}"
+
+      - name: Authenticate with GitHub App
+        uses: actions/create-github-app-token@v2.2.1
+        id: app-token
+        with:
+          app-id: ${{ vars.GH_APP_PLATFORM_INSTALLATION_ACCESS_TOKEN_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PLATFORM_INSTALLATION_ACCESS_TOKEN_PRIVATE_KEY }}
+          owner: ${{ steps.extract-target.outputs.owner }}
+          repositories: ${{ steps.extract-target.outputs.repo }}
+
+      - name: Sync files and create pull request
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          SOURCE_REPO_DIR: ${{ github.workspace }}
+          TARGET_REPO: ${{ github.event.inputs.target_repo }}
+          TARGET_BASE_BRANCH: ${{ github.event.inputs.target_base_branch }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: bash ./scripts/bash/github/workflows/sync_repo_create_pr.sh

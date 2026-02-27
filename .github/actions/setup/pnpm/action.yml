@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-action.json
+
+# refs:
+# - composite actions:
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/creating-a-composite-action
+
+name: setup-pnpm
+
+description: |
+  Setup pnpm
+  ---
+  pnpmのセットアップを行う
+
+runs:
+  using: composite
+  steps:
+    - name: Setup pnpm
+      uses: pnpm/action-setup@v4.2.0
+      with:
+        version: "${{ env.PNPM_VERSION }}"
+        # インストール時のエラーログの出力形式などをコントロールしたいため、こちらのオプションは使用せずにpnpm installをする
+        run_install: false

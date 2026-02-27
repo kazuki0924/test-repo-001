@@ -1,0 +1,272 @@
+# refs:
+# - Codes:
+#   - github/safe-settings
+#     - https://github.com/github/safe-settings/blob/main-enterprise/app.yml
+# - Docs:
+#   - Probot: Configuring a GitHub App
+#     - https://probot.github.io/docs/development/#configuring-a-github-app
+#   - Registering a GitHub App from a manifest
+#     - https://docs.github.com/en/apps/sharing-github-apps/registering-a-github-app-from-a-manifest
+#   - GitHub REST API OpenAPI schema (app-permissions)
+#     - https://github.com/github/rest-api-description (components/schemas/app-permissions)
+
+# GitHub App Manifest.
+# These settings will be used by default when initially configuring your GitHub App.
+#
+# NOTE: changing this file will not update your GitHub App settings.
+# You must visit github.com/settings/apps/your-app-name to edit them
+
+# To start creating a GitHub App:
+# $ cd infra/probot/<<this directory>>
+# $ cp .env.sample .env
+# edit .env values as needed
+# If in macOS, add HOST=0.0.0.0 then access localhost:3000 from the browser to complete the GitHub App configuration.
+# $ npx probot run
+
+# NOTE: change .env values as needed
+
+# !CHANGE THE VALUES BELOW IF USING FOR OTHER PROJECTS
+# The name of the GitHub App. Defaults to the name specified in package.json
+name: my-cicd
+
+# The homepage of your GitHub App.
+url: https://github.com/my-org/project-a
+
+# A description of the GitHub App.
+description: GitHub App for authenticating CI/CD for my-org
+
+# Set to true when your GitHub App is available to the public or false when it is only accessible to the owner of the app.
+# Default: true
+public: false
+
+# NOTE: The valid permission keys are defined in the GitHub REST API OpenAPI schema
+# under components/schemas/app-permissions.
+# To list all valid permission keys, run:
+#   curl -s https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json | \
+#     python3 -c "import json,sys; [print(k) for k in sorted(json.load(sys.stdin)['components']['schemas']['app-permissions']['properties'])]"
+# Or inspect an existing GitHub App's permissions:
+#   gh api /apps/<<GitHub App name>> --jq '.permissions'
+
+default_permissions:
+  # ---
+  # Repository permissions
+  # ---
+
+  # Actions: Workflows, workflow runs and artifacts.
+  actions: write
+
+  # Administration: Repository creation, deletion, settings, teams, and collaborators.
+  administration: write
+
+  # Artifact metadata: Build artifact metadata records.
+  artifact_metadata: read
+
+  # Attestations: Repository attestations.
+  attestations: write
+
+  # Checks: Checks on code.
+  checks: write
+
+  # Code scanning alerts: View and manage code scanning alerts.
+  # security_events: write
+
+  # Codespaces: Create, edit, delete and list Codespaces.
+  # codespaces: write
+
+  # NOTE: The following codespaces-related permissions are NOT valid in the app-permissions schema:
+  #   codespaces_lifecycle_admin, codespaces_metadata, codespaces_secrets
+  # Codespaces management is covered by the single "codespaces" permission above.
+
+  # Commit statuses: Commit statuses.
+  statuses: write
+
+  # Contents: Repository contents, commits, branches, downloads, releases, and merges.
+  contents: write
+
+  # Custom properties: View and set values for a repository's custom properties.
+  repository_custom_properties: write
+
+  # Dependabot alerts: Retrieve Dependabot alerts.
+  vulnerability_alerts: write
+
+  # Dependabot secrets: Manage Dependabot repository secrets.
+  dependabot_secrets: write
+
+  # Deployments: Deployments and deployment statuses.
+  deployments: write
+
+  # Discussions: Discussions and related comments and labels.
+  discussions: write
+
+  # Environments: Manage repository environments.
+  environments: write
+
+  # Issues: Issues and related comments, assignees, labels, and milestones.
+  issues: write
+
+  # Merge queues: Manage a repository's merge queues.
+  merge_queues: write
+
+  # Metadata: Search repositories, list collaborators, and access repository metadata.
+  metadata: read
+
+  # Packages: Packages published to the GitHub Package Platform.
+  packages: write
+
+  # Pages: Retrieve Pages statuses, configuration, and builds, as well as create new builds.
+  pages: write
+
+  # Projects: Manage classic projects within a repository.
+  repository_projects: admin
+
+  # Pull requests: Pull requests and related comments, assignees, labels, milestones, and merges.
+  pull_requests: write
+
+  # NOTE: "repository_advisories" is NOT a valid permission key in the app-permissions schema.
+  # Repository security advisories are managed through the GitHub UI or separate API endpoints.
+
+  # Secret scanning alerts: View and manage secret scanning alerts.
+  secret_scanning_alerts: write
+
+  # Secrets: Manage Actions repository secrets.
+  secrets: write
+
+  # Single file: Manage just a single file.
+  # single_file: write
+
+  # NOTE: "actions_variables" is NOT a valid permission key in the app-permissions schema.
+  # Actions variables are managed through the "administration" permission.
+
+  # Webhooks: Manage the post-receive hooks for a repository.
+  repository_hooks: write
+
+  # Workflows: Update GitHub Action workflow files.
+  workflows: write
+
+  # ---
+  # Organization permissions
+  # ---
+
+  # NOTE: "organization_api_insights" is NOT a valid permission key in the app-permissions schema.
+
+  # Administration: Manage access to an organization.
+  # organization_administration: write
+
+  # Blocking users: View and manage users blocked by the organization.
+  # organization_user_blocking: write
+
+  # NOTE: "organization_campaigns" is NOT a valid permission key in the app-permissions schema.
+
+  # Custom organization roles: Create, edit, delete and list custom organization roles.
+  # organization_custom_org_roles: write
+
+  # Custom properties: View custom properties, write repository values, and administer definitions.
+  # organization_custom_properties: admin
+
+  # Custom repository roles: Create, edit, delete and list custom repository roles.
+  # organization_custom_roles: write
+
+  # Events: View events triggered by an activity in an organization.
+  # organization_events: read
+
+  # GitHub Copilot Business: Manage Copilot Business seats and settings.
+  # organization_copilot_seat_management: write
+
+  # NOTE: "issue_types" is NOT a valid permission key in the app-permissions schema.
+
+  # NOTE: "organization_knowledge_bases" is NOT a valid permission key in the app-permissions schema.
+
+  # Members: Organization members and teams.
+  # members: write
+
+  # NOTE: "organization_models" is NOT a valid permission key in the app-permissions schema.
+
+  # NOTE: "organization_network_configurations" is NOT a valid permission key in the app-permissions schema.
+
+  # Organization announcement banners: View and modify announcement banners for an organization.
+  # organization_announcement_banners: write
+
+  # NOTE: The following codespaces-related org permissions are NOT valid in the app-permissions schema:
+  #   organization_codespaces, organization_codespaces_secrets, organization_codespaces_settings
+  # Org-level codespaces management is handled through "organization_administration".
+
+  # NOTE: "organization_dependabot_secrets" is NOT a valid permission key in the app-permissions schema.
+  # Dependabot secrets at the org level are managed through "organization_secrets".
+
+  # Organization packages: Manage packages for an organization.
+  # organization_packages: write
+
+  # NOTE: "organization_private_registries" is NOT a valid permission key in the app-permissions schema.
+
+  # Personal access token requests: Manage personal access token requests from organization members.
+  # organization_personal_access_token_requests: write
+
+  # Personal access tokens: View and revoke personal access tokens that have been granted access to an organization.
+  # organization_personal_access_tokens: write
+
+  # Plan: View an organization's plan.
+  # organization_plan: read
+
+  # Projects: Manage projects for an organization.
+  # organization_projects: admin
+
+  # Secrets: Manage Actions organization secrets.
+  # organization_secrets: write
+
+  # Self-hosted runners: View and manage Actions self-hosted runners available to an organization.
+  # organization_self_hosted_runners: write
+
+  # NOTE: "team_discussions" is NOT a valid permission key in the app-permissions schema.
+
+  # NOTE: "organization_actions_variables" is NOT a valid permission key in the app-permissions schema.
+  # Actions variables at the org level are managed through "organization_administration".
+
+  # Webhooks: Manage the post-receive hooks for an organization.
+  # organization_hooks: write
+
+  # ---
+  # Account permissions
+  # ---
+
+  # Block another user: View and manage users blocked by the user.
+  # blocking: write
+
+  # NOTE: "codespaces_user_secrets" is NOT a valid permission key. Use "codespaces" instead.
+
+  # NOTE: "copilot_messages" and "copilot_editor_context" are NOT valid permission keys in the app-permissions schema.
+
+  # Email addresses: Manage a user's email addresses.
+  # email_addresses: write
+
+  # NOTE: "user_events" is NOT a valid permission key. Use "organization_events" for org events.
+
+  # Followers: A user's followers.
+  # followers: write
+
+  # GPG keys: View and manage a user's GPG keys.
+  # gpg_keys: write
+
+  # NOTE: "gists" is NOT a valid permission key in the app-permissions schema.
+
+  # Git SSH keys: View and manage a user's SSH keys.
+  # git_ssh_keys: write
+
+  # Interaction limits: Interaction limits on repositories.
+  # interaction_limits: write
+
+  # NOTE: "knowledge_bases" (user-level) is NOT a valid permission key in the app-permissions schema.
+
+  # NOTE: "user_models" is NOT a valid permission key in the app-permissions schema.
+
+  # Plan: View a user's plan.
+  # plan: read
+
+  # Profile: Manage a user's profile settings.
+  # profile: write
+
+  # NOTE: "keys" is NOT a valid permission key. Use "git_ssh_keys" for SSH signing keys.
+
+  # Starring: List and manage repositories a user is starring.
+  # starring: write
+
+  # NOTE: "watching" is NOT a valid permission key in the app-permissions schema.

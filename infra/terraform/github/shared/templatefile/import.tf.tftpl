@@ -1,0 +1,22 @@
+# imports need to be in root module
+# refs: https://developer.hashicorp.com/terraform/language/import
+# NOTE: run `terragrunt init` to generate all terragrunt files after making changes and before running `terragrunt plan` or `terragrunt apply`
+
+%{~ if module == "repository" ~}
+  %{~ if gh_terraform_repository_import_self == "true" ~}
+
+# [Repository]
+import {
+  to = module.repository.github_repository.this
+  id = var.common.github.repo
+}
+
+  %{~ endif ~}
+
+# [Repository Collaborators]
+import {
+  to = module.repository.github_repository_collaborators.this[0]
+  id = var.common.github.repo
+}
+
+%{~ endif ~}

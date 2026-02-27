@@ -1,0 +1,154 @@
+Devcontainer Configuration - Potential Improvements & Suggestions
+=================================================================
+
+Items below were identified during review but not included in the
+current fix PR. They are lower priority or require broader discussion.
+
+------------------------------------------------------------------------
+1. Security: Reviewdog installed from unsigned master branch script
+------------------------------------------------------------------------
+File: .devcontainer/common/Dockerfile:1054
+
+  curl -sfL https://raw.githubusercontent.com/reviewdog/reviewdog/master/install.sh | sh -s ...
+
+This is curl-pipe-to-shell from a mutable master branch with no checksum
+verification. Other tools in the Dockerfile use proper release verification
+(cosign, slsa-verifier, checksums). Consider pinning to a specific commit
+hash or downloading a versioned release binary with checksum verification.
+
+------------------------------------------------------------------------
+2. Security: Container runs as root with privileged mode
+------------------------------------------------------------------------
+Files: .env.devcontainer, compose.yml, devcontainer.json
+
+  DEVCONTAINER_USERNAME="root"
+  privileged: true
+  Docker socket mounted
+
+Running as root with privileged mode and Docker socket access gives
+the container full host system access. While common for DinD workflows,
+consider:
+  - Documenting the security implications in the README
+  - Offering a non-root user variant for users who don't need DinD
+  - Using rootless Docker or sysbox as an alternative
+
+------------------------------------------------------------------------
+3. Performance: prompt_login.sh runs on every terminal open
+------------------------------------------------------------------------
+File: .devcontainer/common/.bashrc:83
+
+  bash "${PROJECT_ROOT}/.devcontainer/common/scripts/terminal/prompt_login.sh"
+
+This checks GitHub (gh auth status) and AWS (aws sts get-caller-identity)
+on every new terminal. The AWS check in particular makes a network call
+and can be slow. Consider:
+  - Caching the result in a flag file with a TTL (e.g. 1 hour)
+  - Only running on the first terminal of the session
+  - Making it opt-in via an environment variable
+
+------------------------------------------------------------------------
+4. Performance: Multi-stage build for the sensible Dockerfile
+------------------------------------------------------------------------
+File: .devcontainer/common/Dockerfile (1200+ lines)
+
+The Dockerfile creates many intermediate layers with /tempdir residue
+in earlier layers. A multi-stage build pattern (build tools in a builder
+stage, copy only binaries to a final stage) would:
+  - Reduce the final image size significantly
+  - Eliminate leftover build artifacts from intermediate layers
+  - Make layer caching more effective
+
+------------------------------------------------------------------------
+5. Performance: Add .dockerignore for the common build context
+------------------------------------------------------------------------
+Directory: .devcontainer/common/
+
+Without a .dockerignore, the entire common/ directory is sent as build
+context, including .bash_history.sample, compose.yml, and .env files
+that are not needed during the build. A .dockerignore would speed up
+the build context transfer.
+
+------------------------------------------------------------------------
+6. Consistency: Standardize architecture detection in Dockerfile
+------------------------------------------------------------------------
+File: .devcontainer/common/Dockerfile
+
+The Dockerfile alternates between two methods:
+  - $(dpkg --print-architecture)  -> returns amd64 / arm64
+  - $(arch)                       -> returns x86_64 / aarch64
+
+This forces different remapping logic for each tool installation.
+Standardizing on one method and mapping once at the top of each RUN
+block would reduce code duplication and error risk. For example:
+
+  TARGETARCH="$(dpkg --print-architecture)" \
+  && TARGETARCH_ALT="$(arch)" \
+
+Then use the appropriate variable consistently.
+
+------------------------------------------------------------------------
+7. Clarity: Port 8090 labeled as "30443"
+------------------------------------------------------------------------
+File: .devcontainer/devops-sensible/devcontainer.json:386-388
+
+  "portsAttributes": {
+      "8090": { "label": "30443" }
+  }
+
+This label looks like a Kubernetes NodePort number. If it refers to a
+specific service, it should be documented with a comment. If it is
+outdated, consider removing it.
+
+------------------------------------------------------------------------
+8. Maintenance: CARGO_VERSION defined but cargo is installed via rustup
+------------------------------------------------------------------------
+File: .env.tool-versions
+
+CARGO_VERSION is defined but cargo is installed as part of rustup, not
+separately. The version variable serves no purpose in the Dockerfile.
+Either remove it or use it to pin cargo independently of rustup.
+
+------------------------------------------------------------------------
+9. Maintenance: Consider adding healthchecks to compose.yml
+------------------------------------------------------------------------
+File: .devcontainer/common/compose.yml
+
+Neither service defines a HEALTHCHECK. While not strictly required for
+dev containers, healthchecks would help detect when the container is
+ready and could improve the devcontainer startup experience.
+
+------------------------------------------------------------------------
+10. Maintenance: Environment sourcing in .bashrc could be simplified
+------------------------------------------------------------------------
+File: .devcontainer/common/.bashrc:7-10
+
+  [[ -f ... /.env ]] && source ... /.env
+  [[ -f ... /.env.tool-versions ]] && source ... /.env.tool-versions
+  [[ -f ... /.env ]] && source ... /.env
+
+The .bashrc sources three separate env files. Since initialize_command.sh
+already creates a combined .devcontainer/common/.env file, the .bashrc
+could source only that combined file (like post_start_command.sh now does)
+to avoid potential ordering issues and reduce startup time.
+
+------------------------------------------------------------------------
+11. Maintenance: Consider version update automation
+------------------------------------------------------------------------
+File: .env.tool-versions (130+ tool versions)
+
+With 130+ pinned tool versions, keeping them up to date is a significant
+maintenance burden. Consider:
+  - A Renovate/Dependabot config to auto-update versions
+  - A script that checks for newer releases
+  - Grouping tools by update frequency (stable vs fast-moving)
+
+------------------------------------------------------------------------
+12. DX: Add comments to forwarded ports
+------------------------------------------------------------------------
+File: .devcontainer/devops-sensible/devcontainer.json:20
+
+  "forwardPorts": [8080, 8090, 8091, 8092, 3000, 3010, 3020, 3030, 5000]
+
+Nine ports are forwarded without labels or documentation. Adding
+portsAttributes labels for each would help developers understand which
+service runs on which port.

@@ -1,0 +1,17 @@
+[
+  {
+    "data": {
+      "repository": {
+        "issue": {
+          "projectItems": {
+            "pageInfo": {
+              "hasNextPage": false,
+              "endCursor": null
+            },
+            "nodes": []
+          }
+        }
+      }
+    }
+  }
+]

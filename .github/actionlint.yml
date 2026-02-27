@@ -1,0 +1,7 @@
+# eslint-disable yml/key-name-casing
+paths:
+  .github/workflows/**/*.{yml,yaml}:
+    ignore:
+      - 'invalid activity type "typed"'
+      - 'unknown permission scope "models"'
+config-variables: null

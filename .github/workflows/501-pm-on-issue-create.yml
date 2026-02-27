@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Automation for when a Issue is created
+# ---
+# Issue作成をトリガーに実行されるワークフロー
+
+name: 501-pm-on-issue-create
+
+run-name: pm-on-issue-create
+
+on:
+  issues:
+    types:
+      - opened
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  issues: write
+  contents: read
+
+jobs:
+  issue-created:
+    name: Issue created
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      # Issueのタイトルに含まれている文字列に応じてlabelを付与する
+      - name: Label Issue
+        uses: github/issue-labeler@v3.4
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          configuration-path: .github/issue-labeler.yml
+          enable-versioned-regex: false
+          include-title: true
+          include-body: false
+          sync-labels: true

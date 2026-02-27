@@ -1,0 +1,30 @@
+query Node($projectId: ID!, $endCursor: String) {
+  node(id: $projectId) {
+    ... on ProjectV2 {
+      fields(first: 20, after: $endCursor) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+        nodes {
+          ... on ProjectV2IterationField {
+            id
+            name
+            configuration {
+              iterations {
+                startDate
+                id
+                title
+              }
+              completedIterations {
+                startDate
+                id
+                title
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+module "repository" {
+  source = "../../../modules/repository"
+
+  common  = var.common
+  secrets = var.secrets
+  is_ci   = var.is_ci
+  is_test = var.is_test
+
+  repository                = var.repository
+  imported_description      = var.imported_description
+  is_repository_import_self = var.is_repository_import_self
+  is_organization_repo      = var.is_organization_repo
+  github_actions            = var.github_actions
+  github_actions_secrets    = var.github_actions_secrets
+  github_apps               = var.github_apps
+  rulesets                  = var.rulesets
+  autolinks                 = var.autolinks
+}

@@ -1,0 +1,396 @@
+# refs:
+# - Docs:
+#   - Rules: https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md
+
+# Written for: MARKDOWNLINT_CLI2_VERSION="0.20.0"
+
+# Default state for all rules
+default: true
+
+# Path to configuration file to extend
+extends: null
+
+# MD001/heading-increment/header-increment - Heading levels should only increment by one level at a time
+# tags: headings
+MD001: true # heading levelを飛ばして書くのを禁止(e.g. #の後に###で書き始める、等)
+
+# MD002: # deprecated
+
+# MD003/heading-style/header-style - Heading style
+# tags: headings
+MD003:
+  # Heading style
+  # default: consistent
+  style: atx # headingの書き方を"#"で統一
+
+# MD004/ul-style - Unordered list style
+# tags: bullet, ul
+MD004:
+  # List style
+  # default: consistent
+  style: dash # ulの書き方を"-"で統一
+
+# MD005/list-indent - Inconsistent indentation for list items at the same level
+# tags: bullet, indentation, ul
+MD005: true # ulのインデントを統一
+
+# MD006: # deprecated
+
+# MD007/ul-indent - Unordered list indentation
+# tags: bullet, indentation, ul
+MD007:
+  # ulのインデントスペースの指定
+  # Spaces for indent
+  indent: 2
+  # Whether to indent the first level of the list
+  start_indented: false
+  # Spaces for first level indent (when start_indented is set)
+  start_indent: 2
+
+# MD008: # deprecated
+
+# MD009/no-trailing-spaces - Trailing spaces
+# tags: whitespace
+MD009:
+  # line break以外のtrailing spacesを禁止
+  # Spaces for line break
+  br_spaces: 2
+  # Allow spaces for empty lines in list items
+  list_item_empty_lines: false
+  # Include unnecessary breaks
+  strict: true
+
+# MD010/no-hard-tabs - Hard tabs
+# tags: hard_tab, whitespace
+MD010:
+  # hard tabを禁止
+  # Include code blocks
+  code_blocks: true
+  # Fenced code languages to ignore
+  ignore_code_languages: []
+  # Number of spaces for each hard tab
+  spaces_per_tab: 2
+
+# MD011/no-reversed-links - Reversed link syntax
+# tags: links
+MD011: true # linkの書き方の間違いを検知
+
+# MD012/no-multiple-blanks - Multiple consecutive blank lines
+# tags: blank_lines, whitespace
+MD012:
+  # Consecutive blank lines
+  maximum: 1 # 連続した空行を禁止
+
+# MD013/line-length - Line length
+# tags: line_length
+MD013:
+  # 行の長さに関するルール
+  # Number of characters for code blocks
+  code_block_line_length: 999 # default: 80
+  # Include code blocks
+  code_blocks: true
+  # Number of characters for headings
+  heading_line_length: 255 # default: 80
+  # Include headings
+  headings: true
+  # Number of characters
+  line_length: 999 # default: 80
+  # Stern length checking
+  stern: true
+  # Strict length checking
+  strict: false
+  # Include tables
+  tables: true
+
+# MD014/commands-show-output - Dollar signs used before commands without showing output
+# tags: code
+# コマンドをコードブロックに書く時に不必要な$をつけるのを禁止
+# 実行するコマンドとその出力を表示する場合は許可
+MD014: true
+
+# MD015 # deprecated
+# MD016 # deprecated
+# MD017 # deprecated
+
+# MD018/no-missing-space-atx - No space after hash on atx style heading
+# tags: atx, headings, space
+MD018: true # headingの#の後にスペースを入れるのを必須にする
+
+# MD019/no-multiple-space-atx - Multiple spaces after hash on atx style heading
+# tags: atx, headings, space
+MD019: true # headingの#の後にスペースが複数入る事を禁止
+
+# closed atx style headingは使わないため不要:
+# MD020/no-missing-space-closed-atx - No space inside hashes on closed atx style heading
+# tags: atx_closed, headings, spaces
+# MD020: true # closed atx style headingの#の内側にスペースを入れるのを必須にする
+
+# closed atx style headingは使わないため不要:
+# MD021/no-multiple-space-closed-atx - Multiple spaces inside hashes on closed atx style heading
+# tags: atx_closed, headings, spaces
+# MD021: true
+
+# MD022/blanks-around-headings/blanks-around-headers - Headings should be surrounded by blank lines
+# tags: blank_lines, headings
+MD022:
+  # headingの前後に空行を入れるのを必須にする
+  # Blank lines above heading
+  lines_above: 1
+  # Blank lines below heading
+  lines_below: 1
+
+# MD023/heading-start-left/header-start-left - Headings must start at the beginning of the line
+# tags: headings, spaces
+MD023: true # headingの#の前にスペースを入れるのを禁止
+
+# MD024/no-duplicate-heading/no-duplicate-header - Multiple headings with the same content
+# tags: headings
+MD024:
+  # Only check sibling headings
+  siblings_only: true # 同じheading levelで重複するheading内容の禁止
+
+# MD025/single-title/single-h1 - Multiple top-level headings in the same document
+# tags: headings
+MD025:
+  # level 1のheadingは常に1つだけでなくてはならないように強制
+  # Heading level
+  level: 1
+  # RegExp for matching title in front matter
+  front_matter_title: "^\\s*title\\s*[:=]"
+
+# MD026/no-trailing-punctuation - Trailing punctuation in heading
+# tags: headings
+MD026:
+  # Punctuation characters
+  punctuation: ".,;:!。，；：！" # headingの最後に句読点を入れるのを禁止
+
+# MD027/no-multiple-space-blockquote - Multiple spaces after blockquote symbol
+# tags: blockquote, indentation, whitespace
+MD027: true # >(blockquote)の後にスペースが複数入る事を禁止
+
+# MD028/no-blanks-blockquote - Blank line inside blockquote
+# tags: blockquote, whitespace
+MD028: true # blockquoteとblockquoteの間が空行だけの場合を禁止
+
+# MD029/ol-prefix - Ordered list item prefix
+# tags: ol
+MD029:
+  # List style
+  # one: 1.のみを許可(1. 1. 1. と書いても1. 2. 3.と描画される)
+  # one_or_ordered: ordered listの数字がおかしい場合を検知(e.g. 1. 3.となっている、2. 2. 2.となっている、等)
+  style: one
+
+# MD030/list-marker-space - Spaces after list markers
+# tags: ol, ul, whitespace
+MD030:
+  # listのマーカーの後にスペースを入れるのを必須にする
+  # Spaces for single-line unordered list items
+  ul_single: 1
+  # Spaces for single-line ordered list items
+  ol_single: 1
+  # Spaces for multi-line unordered list items
+  ul_multi: 1
+  # Spaces for multi-line ordered list items
+  ol_multi: 1
+
+# MD031/blanks-around-fences - Fenced code blocks should be surrounded by blank lines
+# tags: blank_lines, code
+MD031:
+  # Include list items
+  list_items: true # fenced code blockの前後に空行を入れるのを必須にする
+
+# MD032/blanks-around-lists - Lists should be surrounded by blank lines
+# tags: blank_lines, bullet, ol, ul
+MD032: true # listの前後に空行を入れるのを必須にする
+
+# MD033/no-inline-html - Inline HTML
+# tags: html
+MD033:
+  # Allowed elements
+  # default: []
+  # HTMLタグはBR, imgだけ許可
+  allowed_elements:
+    - BR
+    - img
+
+# MD034/no-bare-urls - Bare URL used
+# tags: links, url
+MD034: true # URLを直接書く場合は<>で囲んで飛べるようにする事を必須にする
+
+# MD035/hr-style - Horizontal rule style
+# tags: hr
+MD035:
+  # Horizontal rule style
+  # default: consistent
+  style: "---" # 水平線の書き方を"---"で統一
+
+# MD036/no-emphasis-as-heading/no-emphasis-as-header - Emphasis used instead of a heading
+# emphasis, headings
+MD036:
+  # Punctuation characters
+  punctuation: ".,;:!?。，；：！？" # emphasis(協調)をheadingの代わりに使う事を禁止
+
+# MD037/no-space-in-emphasis - Spaces inside emphasis markers
+# tags: emphasis, whitespace
+MD037: true # emphasisの中にスペースを入れるのを禁止
+
+# MD038/no-space-in-code - Spaces inside code span elements
+# tags: code, whitespace
+MD038: true # code span elementsのbackticksの中にと前後にスペースを入れるのを禁止
+
+# MD039/no-space-in-links - Spaces inside link text
+# tags: links, whitespace
+MD039: true # link textの前後にスペースを入れるのを禁止
+
+# MD040/fenced-code-language - Fenced code blocks should have a language specified
+# tags: code, language
+MD040: true # fenced code blockに言語を指定する事を必須にする
+
+# MD041/first-line-heading/first-line-h1 - First line in a file should be a top-level heading
+# tags: headings
+MD041:
+  # 最初の行はheading level 1でなくてはならないように強制
+  # Heading level
+  level: 1
+  # RegExp for matching title in front matter
+  front_matter_title: "^\\s*title\\s*[:=]"
+
+# MD042/no-empty-links - No empty links
+# tags: links
+MD042: true # 中身の無いlinkを禁止
+
+# Heading無しが前提のフォーマットが出てきたりしているため使わない(AI向けの指示ドキュメント等):
+# MD043/required-headings/required-headers - Required heading structure
+# tags: headings
+# MD043:
+#   # headingがあることを必須にする
+#   list of headings
+#   headings: []
+#   match case of headings
+#   match_case: false
+
+# MD044/proper-names - Proper names should have the correct capitalization
+# tags: spelling
+MD044:
+  # List of proper names
+  # default: []
+  # 許可する固有名詞のCapitalization:
+  names:
+    - terraform
+    - terragrunt
+    - aws
+    - AWS
+    - python
+    - GitHub
+    - github
+    - Git
+    - git
+    - NewRelic
+  # Include code blocks
+  code_blocks: false
+  # Include HTML elements
+  html_elements: true
+
+# MD045/no-alt-text - Images should have alternate text (alt text)
+# tags: accessibility, images
+MD045: true # alt textが無いimageを禁止
+
+# MD046/code-block-style - Code block style
+# tags: code
+MD046:
+  # Block style
+  # default: consistent
+  # code blockの書き方を"```"(fenced)で統一
+  style: fenced
+
+# MD047/single-trailing-newline - Files should end with a single newline character
+# tags: blank_lines
+MD047: true # ファイルの最後に空行を入れる事を必須にする
+
+# MD048/code-fence-style - Code fence style
+# tags: code
+MD048:
+  # Code fence style
+  # default: consistent
+  style: backtick # fenced code blockをbacktickで統一
+
+# MD049/emphasis-style - Emphasis style should be consistent
+# tags: emphasis
+MD049:
+  # Emphasis style
+  # default: consistent
+  style: asterisk # emphasisの書き方を"*"(asterisk)で統一
+
+# MD050/strong-style - Strong style should be consistent
+# tags: emphasis
+MD050:
+  # Strong style
+  style: asterisk # strong styleの書き方を"**"(asterisk)で統一
+
+# MD051/link-fragments - Link fragments should be valid
+# tags: links
+MD051: true # linkのfragmentが正しいかどうかを検知
+
+# MD052/reference-links-images - Reference links and images should use a label that is defined
+# tags: images, links
+# MD052:
+#   shortcut_syntax: true # labelが定義されていないreference link, imageを禁止
+
+# MD053/link-image-reference-definitions - Link and image reference definitions should be needed
+# tags: images, links
+MD053:
+  # 使用されていないreference link, imageを検知
+  # Ignored definitions
+  ignored_definitions:
+    - //
+
+# MD054/link-image-style - Link and image style
+# tags: images, links
+MD054:
+  # link, imageの書き方の制限
+  # not recommended
+  autolink: true
+  collapsed: false
+  full: false
+  # preferred
+  inline: true
+  # preferred
+  shortcut: true
+  url_inline: false
+
+# MD055/table-pipe-style - Table pipe style
+# tags: table, GitHub Flavored Markdown table
+MD055:
+  # default: consistent
+  # tableのpipeの書き方を統一
+  style: leading_and_trailing
+
+# MD056/table-column-count - Table column count
+# tags: table, GitHub Flavored Markdown table
+MD056: true # 統一されていないtableのcolumn数を検知
+
+# MD057: # deprecated
+
+# MD058:/blanks-around-tables - Tables should be surrounded by blank lines
+# tags: table
+MD058: true # テーブルの前後に空行の配置を強制
+
+# MD059/descriptive-link-text - Link text should be descriptive
+MD059:
+  prohibited_texts:
+    # 使用禁止のlink text
+    - "click here"
+    - "here"
+    - "link"
+    - "more"
+    - "こちら"
+    - "クリック"
+    - "詳細"
+
+# MD060/table-column-style - Table column style
+# tags: table
+MD060:
+  # tableのcolumnの書き方を統一
+  aligned_delimiter: true
+  style: aligned
+

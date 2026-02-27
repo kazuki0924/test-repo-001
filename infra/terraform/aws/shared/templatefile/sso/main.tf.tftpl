@@ -1,0 +1,12 @@
+module "sso" {
+  source = "../../../modules/sso"
+
+  common  = var.common
+  secrets = var.secrets
+  is_ci   = var.is_ci
+  is_test = var.is_test
+
+  sso_users       = var.sso_users
+  identity_center = var.identity_center
+  org_account_ids = var.org_account_ids
+}

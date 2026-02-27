@@ -1,0 +1,15 @@
+FROM alpine:latest
+
+RUN apk add --no-cache curl jq \
+    && curl -fsSL -o /usr/local/bin/dbmate https://github.com/amacneil/dbmate/releases/latest/download/dbmate-linux-amd64 \
+    && chmod +x /usr/local/bin/dbmate \
+    && apk del curl
+
+WORKDIR /app
+
+COPY .dbmate.yml ./
+COPY db/migrations/ db/migrations/
+COPY migrate-entrypoint.sh ./
+RUN chmod +x migrate-entrypoint.sh
+
+ENTRYPOINT ["./migrate-entrypoint.sh"]

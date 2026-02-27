@@ -1,0 +1,32 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  // Renovate handles .env.tool-versions updates that Dependabot cannot
+  "extends": [
+    "config:recommended",
+    ":disableDependencyDashboard"
+  ],
+  "enabledManagers": ["custom.regex"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update tool versions in .env.tool-versions",
+      "fileMatch": ["^\\.env\\.tool-versions$"],
+      "matchStrings": [
+        "export (?<depName>\\w+)_VERSION=\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "{{#if (equals depName 'GO')}}golang-version{{else if (equals depName 'NODE')}}node-version{{else if (equals depName 'PYTHON')}}github-releases{{else if (equals depName 'TERRAFORM')}}github-releases{{else}}github-releases{{/if}}",
+      "packageNameTemplate": "{{#if (equals depName 'GIT')}}git/git{{else if (equals depName 'JQ')}}jqlang/jq{{else if (equals depName 'YQ')}}mikefarah/yq{{else if (equals depName 'FD')}}sharkdp/fd{{else if (equals depName 'RIPGREP')}}BurntSushi/ripgrep{{else if (equals depName 'GH')}}cli/cli{{else if (equals depName 'SHELLCHECK')}}koalaman/shellcheck{{else if (equals depName 'SHFMT')}}mvdan/sh{{else if (equals depName 'HADOLINT')}}hadolint/hadolint{{else if (equals depName 'TERRAFORM')}}hashicorp/terraform{{else if (equals depName 'TERRAGRUNT')}}gruntwork-io/terragrunt{{else if (equals depName 'TFLINT')}}terraform-linters/tflint{{else if (equals depName 'TRIVY')}}aquasecurity/trivy{{else if (equals depName 'HELM')}}helm/helm{{else if (equals depName 'ACTIONLINT')}}rhysd/actionlint{{else if (equals depName 'ACT')}}nektos/act{{else if (equals depName 'REVIEWDOG')}}reviewdog/reviewdog{{else if (equals depName 'COSIGN')}}sigstore/cosign{{else if (equals depName 'SOPS')}}getsops/sops{{else if (equals depName 'UV')}}astral-sh/uv{{else if (equals depName 'GOLANGCI_LINT')}}golangci/golangci-lint{{else if (equals depName 'STARSHIP')}}starship/starship{{else if (equals depName 'ZOXIDE')}}ajeetdsouza/zoxide{{else}}unknown/unknown{{/if}}",
+      "extractVersionTemplate": "^v?(?<version>.*)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Group all devcontainer tool version updates",
+      "matchFileNames": [".env.tool-versions"],
+      "groupName": "devcontainer-tool-versions",
+      "schedule": ["before 7am on sunday"],
+      "commitMessagePrefix": "chore(deps): ",
+      "automerge": false
+    }
+  ]
+}

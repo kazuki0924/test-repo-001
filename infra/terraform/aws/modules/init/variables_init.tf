@@ -1,0 +1,1 @@
+../../../../../infra/terraform/aws/shared/variables_init.tf

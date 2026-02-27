@@ -1,0 +1,4 @@
+output "sops_kms_arn" {
+  description = "Comma-separated KMS ARNs for SOPS (primary + replica)"
+  value       = module.sops.sops_kms_arn
+}

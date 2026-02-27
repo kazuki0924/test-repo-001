@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-action.json
+
+# refs:
+# - composite actions:
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/creating-a-composite-action
+# - ruff:
+#   - https://docs.astral.sh/ruff/installation/
+
+name: setup-ruff
+
+description: |
+  Setup ruff
+  ---
+  ruffのセットアップを行う
+
+runs:
+  using: composite
+  steps:
+    - name: Cache ruff
+      id: cache-ruff
+      uses: actions/cache@v5.0.3
+      with:
+        path: ~/.local/bin/ruff
+        key: ${{ runner.os }}-ruff-${{ env.RUFF_VERSION }}
+
+    - name: Install ruff
+      shell: bash
+      if: steps.cache-ruff.outputs.cache-hit != 'true'
+      env:
+        RUFF_VERSION: ${{ env.RUFF_VERSION }}
+      run: |
+        BINARY_NAME="ruff"
+        REPOSITORY_NAME="astral-sh/ruff"
+        TAG_NAME="${RUFF_VERSION}"
+        TARGETARCH="$(dpkg --print-architecture)"
+        case "${TARGETARCH}" in
+          amd64) RUST_ARCH="x86_64" ;;
+          arm64) RUST_ARCH="aarch64" ;;
+          *) echo "::error::Unsupported architecture: ${TARGETARCH}"; exit 1 ;;
+        esac
+        RELEASE_FILE_NAME="${BINARY_NAME}-${RUST_ARCH}-unknown-linux-gnu.tar.gz"
+        wget --progress=dot:giga "https://github.com/${REPOSITORY_NAME}/releases/download/${TAG_NAME}/${RELEASE_FILE_NAME}"
+        tar -xzf "${RELEASE_FILE_NAME}"
+        install -v -m 0755 "${BINARY_NAME}" ~/.local/bin
+        rm -rf "${RELEASE_FILE_NAME}" "${BINARY_NAME}"

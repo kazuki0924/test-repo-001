@@ -1,0 +1,1 @@
+../../../../../../infra/terraform/github/shared/templatefile/repository/outputs.tf.tftpl

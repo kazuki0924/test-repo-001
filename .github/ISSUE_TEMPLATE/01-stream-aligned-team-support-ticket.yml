@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-issue-forms.json
+
+# refs:
+#  - Docs:
+#    - GitHub: Syntax for issue forms
+#      - https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms
+#    - GitHub: Syntax for GitHub's form schema
+#      - https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema
+
+#    - GitHub: Basic writing and formatting syntax: Alerts
+#      - https://docs.github.com/ja/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts
+#  - 参考にしたIssue Templates:
+#    - opentofu issue templates:
+#      - https://github.com/opentofu/opentofu/blob/main/.github/ISSUE_TEMPLATE/feature_request.yml
+
+name: Platform Teamへの依頼
+
+title: "<Stream-Aligned Team名>: <依頼内容>"
+
+description: Platform Teamへの依頼(k8sの設定変更、CI/CDの機能追加、AWSアカウントの作成・権限付与など)を行うためのIssueテンプレート
+
+labels:
+  - stream-aligned-team
+  - support-ticket
+
+projects:
+  - idp
+
+assignees:
+  - showmurai
+
+type: Inbox
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issueタイトル例:
+        - `project: dev4環境の作成`
+        - `開発全体: GitHub Copilot Enterpriseへの移行`
+
+  - type: markdown
+    attributes:
+      value: |
+        Platform Teamへの依頼を行うためのIssueテンプレート
+
+        #### はじめに
+
+        - titleは`<所属するチーム名>: <依頼内容>`に変更してください
+        - 開発全体の場合は`開発全体`としてください
+        - `期日(Due Date)`、`緊急度(Urgency Level)`、`要求レベル(Requirements Level)`はIssue作成後の画面の右側のProjectsフィールドで設定が可能です([参考画像](https://github.com/my-org/project-a/blob/dev/docs/images/003-issue-template-projects-field.png))
+
+  - type: textarea
+    id: support-ticket
+    attributes:
+      label: 概要
+      description: Platform Teamへの依頼内容を記載してください
+      placeholder: Platform Teamへの依頼内容を記載してください
+      value: |
+        <!-- この依頼の概要を記載してください -->
+
+        ### 目的
+
+        <!-- この依頼の目的を記載してください -->
+
+        ### タスク一覧
+
+        <!-- 考えられるタスクがある場合は記載してください -->
+
+        - [ ] TODO-1
+    validations:
+      required: true
+
+  - type: textarea
+    id: alerts
+    attributes:
+      label: Alerts
+      description: アラートの表示(必要に応じて追記してください)
+      placeholder: アラートの表示(必要に応じて追記してください)
+      value: |
+        > [!IMPORTANT]
+        > titleは`<所属するチーム名>: <依頼内容>`であることを確認してください
+        > 開発全体の場合は`開発全体`としてください
+        <!-- その他、IMPORTANTに追記することがある場合はここに記載してください -->
+
+        > [!TIP]
+        > `期日(Due Date)`、`緊急度(Urgency Level)`、`要求レベル(Requirements Level)`はIssue画面右側のProjectsフィールドで設定が可能です
+        <!-- その他、TIPに追記することがある場合はここに記載してください -->
+
+        <!-- 以下のアラート群は記載例です。使う場合はコメントインしてください。
+        > [!NOTE]
+        > 留意点など
+
+        > [!WARNING]
+        > 注意事項など
+
+        > [!CAUTION]
+        > 絶対にやってはいけないことなど
+        -->
+    validations:
+      required: false
+
+  - type: input
+    id: slack-message
+    attributes:
+      label: (任意) Slackメッセージ
+      description: 必要であれば発端となったSlackメッセージのURLを記載してください
+      placeholder: https://project.slack.com/archives/C031U1PJ6A3
+
+  - type: input
+    id: repository
+    attributes:
+      label: (任意)対象repository
+      description: 必要であれば対象のrepositoryを指定してください
+      placeholder: team-name/repository-name
+
+  - type: textarea
+    id: refs
+    attributes:
+      label: refs
+      description: 参考リソース(URL、既存ドキュメント、コードなど)があれば記載してください
+      placeholder: 参考リソース(URL、既存ドキュメント、コードなど)があれば記載してください
+      value: |
+        - [example1](https://example.com)

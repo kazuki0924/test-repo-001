@@ -1,0 +1,131 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Runs terragrunt run apply --all
+# ---
+# terragrunt run apply --allを実行する
+
+name: 803-callee-cd-infra-terraform-terragrunt
+
+run-name: callee-cd-infra-terraform-terragrunt
+
+on:
+  workflow_call:
+    inputs:
+      AWS_ACCOUNT_ID:
+        description: AWS Account ID to use for the workflow
+        required: true
+        type: string
+      ENVIRONMENT:
+        description: Target environment/stage for the workflow (e.g., dev, stg, prod)
+        required: true
+        type: string
+      WORK_DIR:
+        description: Working directory
+        required: true
+        type: string
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  pull-requests: write
+  contents: read
+
+env:
+  TG_NON_INTERACTIVE: 1
+  TG_STRICT_MODE: 1
+  TG_PROVIDER_CACHE: 1
+  TG_CACHE_DIR: ~/.terragrunt-provider-cache
+
+jobs:
+  terragrunt-run-apply-all:
+    name: terragrunt-run-apply-all
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup terraform/terragrunt
+        uses: ./.github/actions/setup/terragrunt
+
+      - name: Setup AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.0.0
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: "arn:aws:iam::${{ inputs.AWS_ACCOUNT_ID }}:role/${{ vars.SYSTEM_NAME }}-${{ inputs.ENVIRONMENT }}-iam-role-github-actions"
+          role-session-name: "GitHubActions-${{ github.run_id }}"
+
+      - name: Cache Terragrunt provider cache
+        id: terragrunt-provider-cache
+        uses: actions/cache@v5.0.3
+        with:
+          path: ${{ env.TG_CACHE_DIR }}
+          key: ${{ runner.os }}-terragrunt-provider-cache-${{ hashFiles('.env.tool-versions') }}
+          restore-keys: |
+            ${{ runner.os }}-terragrunt-provider-cache-
+
+      - name: Initialize GitHub Actions Job Summary
+        uses: ./.github/actions/job-summary/init
+
+      - name: terragrunt run apply --all
+        id: terragrunt-run-apply-all
+        working-directory: ${{ inputs.WORK_DIR }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+
+          # Command execution
+          terragrunt run apply --all \
+            2>&1 | tee ./output.log
+
+          # Capture the exit code
+          EXIT_CODE="${PIPESTATUS[0]}"
+
+          # Capture the output
+          RESULTS="$(cat ./output.log)"
+
+          # If output is empty, set default message
+          if [[ -z "${RESULTS}" ]]; then
+            RESULTS="Success."
+          fi
+
+          # Set the output to the GitHub Actions output variable
+          {
+            echo "RESULTS<<EOF"
+            echo "${RESULTS}"
+            echo "EOF"
+          } >>"${GITHUB_OUTPUT}"
+
+          exit "${EXIT_CODE}"
+
+      - name: Initialize GitHub Actions Job Summary
+        if: ${{ always() }}
+        uses: ./.github/actions/job-summary/init
+
+      - name: Add Job Summary
+        if: ${{ always() }}
+        uses: ./.github/actions/job-summary/append
+        with:
+          HEADING: terragrunt run apply --all
+          OUTPUT: ${{ steps.terragrunt-run-apply-all.outputs.results }}
+          COLLAPSE: "true"
+
+      - name: Add Job Summary badge to the PR
+        if: ${{ always() && github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_OWNER: ${{ github.repository_owner }}
+          GITHUB_REPO_NAME: ${{ github.event.repository.name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash ./scripts/bash/github/workflows/pr_body_add_job_summary_badge.sh

@@ -1,0 +1,217 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/refs/heads/main/schemas/config.json",
+  "packages": {
+    ".": {
+      "package-name": "platform",
+      "release-type": "simple",
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": true,
+      "changelog-sections": [
+        {
+          "type": "build",
+          "section": ":building_construction: Build System / ビルド関連",
+          "hidden": false
+        },
+        {
+          "type": "chore",
+          "section": ":wrench: Chores / その他",
+          "hidden": false
+        },
+        {
+          "type": "ci",
+          "section": ":construction_worker: Continuous Integration / CI関連",
+          "hidden": false
+        },
+        {
+          "type": "docs",
+          "section": ":memo: Documentation / ドキュメント",
+          "hidden": false
+        },
+        {
+          "type": "feat",
+          "section": ":sparkles: Features / 機能追加",
+          "hidden": false
+        },
+        {
+          "type": "fix",
+          "section": ":bug: Bug Fixes / 修正",
+          "hidden": false
+        },
+        {
+          "type": "perf",
+          "section": ":zap: Performance Improvements / パフォーマンス改善",
+          "hidden": false
+        },
+        {
+          "type": "refactor",
+          "section": ":wastebasket: Code Refactoring / リファクタリング",
+          "hidden": false
+        },
+        {
+          "type": "revert",
+          "section": ":rewind: Reverts / コミットの取り消し",
+          "hidden": false
+        },
+        {
+          "type": "style",
+          "section": ":art: Styles / 整形のみ",
+          "hidden": false
+        },
+        {
+          "type": "test",
+          "section": ":white_check_mark: Tests / テスト関連",
+          "hidden": false
+        }
+      ],
+      "include-component-in-tag": true,
+      "include-v-in-tag": true,
+      "initial-version": "0.0.1",
+      "pull-request-title-pattern": "chore(release): ${scope}/${component} v${version}",
+      "always-update": true,
+      "tag-separator": "-"
+    },
+    "frontend": {
+      "package-name": "frontend",
+      "release-type": "node",
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": true,
+      "changelog-sections": [
+        {
+          "type": "build",
+          "section": ":building_construction: Build System / ビルド関連",
+          "hidden": false
+        },
+        {
+          "type": "chore",
+          "section": ":wrench: Chores / その他",
+          "hidden": false
+        },
+        {
+          "type": "ci",
+          "section": ":construction_worker: Continuous Integration / CI関連",
+          "hidden": false
+        },
+        {
+          "type": "docs",
+          "section": ":memo: Documentation / ドキュメント",
+          "hidden": false
+        },
+        {
+          "type": "feat",
+          "section": ":sparkles: Features / 機能追加",
+          "hidden": false
+        },
+        {
+          "type": "fix",
+          "section": ":bug: Bug Fixes / 修正",
+          "hidden": false
+        },
+        {
+          "type": "perf",
+          "section": ":zap: Performance Improvements / パフォーマンス改善",
+          "hidden": false
+        },
+        {
+          "type": "refactor",
+          "section": ":wastebasket: Code Refactoring / リファクタリング",
+          "hidden": false
+        },
+        {
+          "type": "revert",
+          "section": ":rewind: Reverts / コミットの取り消し",
+          "hidden": false
+        },
+        {
+          "type": "style",
+          "section": ":art: Styles / 整形のみ",
+          "hidden": false
+        },
+        {
+          "type": "test",
+          "section": ":white_check_mark: Tests / テスト関連",
+          "hidden": false
+        }
+      ],
+      "include-component-in-tag": true,
+      "include-v-in-tag": true,
+      "initial-version": "0.0.1",
+      "pull-request-title-pattern": "chore(release): ${scope}/${component} v${version}",
+      "always-update": true,
+      "tag-separator": "-"
+    },
+    "docs": {
+      "package-name": "docs",
+      "release-type": "simple",
+      "bump-minor-pre-major": true,
+      "bump-patch-for-minor-pre-major": true,
+      "changelog-sections": [
+        {
+          "type": "build",
+          "section": ":building_construction: Build System / ビルド関連",
+          "hidden": false
+        },
+        {
+          "type": "chore",
+          "section": ":wrench: Chores / その他",
+          "hidden": false
+        },
+        {
+          "type": "ci",
+          "section": ":construction_worker: Continuous Integration / CI関連",
+          "hidden": false
+        },
+        {
+          "type": "docs",
+          "section": ":memo: Documentation / ドキュメント",
+          "hidden": false
+        },
+        {
+          "type": "feat",
+          "section": ":sparkles: Features / 機能追加",
+          "hidden": false
+        },
+        {
+          "type": "fix",
+          "section": ":bug: Bug Fixes / 修正",
+          "hidden": false
+        },
+        {
+          "type": "perf",
+          "section": ":zap: Performance Improvements / パフォーマンス改善",
+          "hidden": false
+        },
+        {
+          "type": "refactor",
+          "section": ":wastebasket: Code Refactoring / リファクタリング",
+          "hidden": false
+        },
+        {
+          "type": "revert",
+          "section": ":rewind: Reverts / コミットの取り消し",
+          "hidden": false
+        },
+        {
+          "type": "style",
+          "section": ":art: Styles / 整形のみ",
+          "hidden": false
+        },
+        {
+          "type": "test",
+          "section": ":white_check_mark: Tests / テスト関連",
+          "hidden": false
+        }
+      ],
+      "include-component-in-tag": true,
+      "include-v-in-tag": true,
+      "initial-version": "0.0.1",
+      "pull-request-title-pattern": "chore(release): ${scope}/${component} v${version}",
+      "always-update": true,
+      "tag-separator": "-"
+    }
+  },
+  "pull-request-header": "# Release PR\n> [!NOTE]\n> Created by [release-please](https://github.com/googleapis/release-please).",
+  "pull-request-footer": ">[!IMPORTANT]\n >Release PRがマージされると[release note](https://github.com/my-org/project-a/releases)と[git tag](https://github.com/my-org/project-a/tags)が各componentごとに作成されます\n>\n> リリースフローの詳細は[こちら](https://github.com/my-org/project-a/blob/dev/docs/standards/release.md)を参照",
+  "release-search-depth": 50,
+  "commit-search-depth": 50,
+  "sequential-calls": true
+}

@@ -1,0 +1,13 @@
+# imports need to be in root module
+# refs: https://developer.hashicorp.com/terraform/language/import
+# NOTE: run `terragrunt init` to generate all terragrunt files after making changes and before running `terragrunt plan` or `terragrunt apply`
+
+%{~ if hosted_zone_exists == "true" ~}
+
+# [Hosted Zone]
+import {
+  to = module.dns_root.aws_route53_zone.this
+  id = "${hosted_zone_id}"
+}
+
+%{~ endif ~}

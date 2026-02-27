@@ -1,0 +1,199 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# CI checks for golang code
+# ---
+# golangコードのCIチェック
+
+name: 203-ci-golang
+
+run-name: ci-golang
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - stg
+      - prod
+    paths:
+      - "**/*.go"
+      - "**/go.mod"
+      - "**/go.sum"
+      - ".golangci.yml"
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+env:
+  # * NOTE: These are for suppressing warnings in the editor (They are overridden in the "Source tool versions" step):
+  GO_VERSION: noop
+  GOFUMPT_VERSION: noop
+  GOLANGCI_LINT_VERSION: noop
+  GOVULNCHECK_VERSION: noop
+
+jobs:
+  gofumpt:
+    name: gofumpt
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup golang
+        uses: ./.github/actions/setup/go
+
+      - name: Cache gofumpt
+        id: cache-gofumpt
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.local/bin/gofumpt
+          key: ${{ runner.os }}-gofumpt-${{ env.GOFUMPT_VERSION }}
+
+      - name: Install gofumpt
+        if: steps.cache-gofumpt.outputs.cache-hit != 'true'
+        env:
+          GOFUMPT_VERSION: ${{ env.GOFUMPT_VERSION }}
+        run: |
+          export GOBIN="${HOME}/.local/bin"
+          go install "mvdan.cc/gofumpt@v${GOFUMPT_VERSION}"
+
+      - name: Run gofumpt
+        run: |
+          MODULES=$(find . -name 'go.mod' -not -path '*/vendor/*' -not -path '*/.terragrunt-cache/*' -exec dirname {} \; | sort -u)
+          for dir in ${MODULES}; do
+            echo "::group::gofumpt ${dir}"
+            UNFORMATTED="$(gofumpt -l "${dir}")"
+            if [[ -n "${UNFORMATTED}" ]]; then
+              echo "::error::The following files are not formatted with gofumpt:"
+              echo "${UNFORMATTED}"
+              echo ""
+              echo "Run 'gofumpt -w .' to fix."
+              exit 1
+            fi
+            echo "::endgroup::"
+          done
+
+  govulncheck:
+    name: govulncheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup golang
+        uses: ./.github/actions/setup/go
+
+      - name: Cache govulncheck
+        id: cache-govulncheck
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.local/bin/govulncheck
+          key: ${{ runner.os }}-govulncheck-${{ env.GOVULNCHECK_VERSION }}
+
+      - name: Install govulncheck
+        if: steps.cache-govulncheck.outputs.cache-hit != 'true'
+        env:
+          GOVULNCHECK_VERSION: ${{ env.GOVULNCHECK_VERSION }}
+        run: |
+          export GOBIN="${HOME}/.local/bin"
+          go install "golang.org/x/vuln/cmd/govulncheck@v${GOVULNCHECK_VERSION}"
+
+      - name: Run govulncheck
+        run: |
+          MODULES=$(find . -name 'go.mod' -not -path '*/vendor/*' -not -path '*/.terragrunt-cache/*' -exec dirname {} \; | sort -u)
+          for dir in ${MODULES}; do
+            echo "::group::govulncheck ${dir}"
+            pushd "${dir}" > /dev/null
+            govulncheck ./...
+            popd > /dev/null
+            echo "::endgroup::"
+          done
+
+  golangci-lint:
+    name: golangci-lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup golang
+        uses: ./.github/actions/setup/go
+
+      - name: Cache golangci-lint
+        id: cache-golangci-lint
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.local/bin/golangci-lint
+          key: ${{ runner.os }}-golangci-lint-${{ env.GOLANGCI_LINT_VERSION }}
+
+      - name: Install golangci-lint
+        if: steps.cache-golangci-lint.outputs.cache-hit != 'true'
+        env:
+          GOLANGCI_LINT_VERSION: ${{ env.GOLANGCI_LINT_VERSION }}
+        run: |
+          BINARY_NAME="golangci-lint"
+          REPOSITORY_NAME="golangci/golangci-lint"
+          TAG_NAME="v${GOLANGCI_LINT_VERSION}"
+          TARGETARCH="$(dpkg --print-architecture)"
+          RELEASE_FILE_NAME="golangci-lint-${GOLANGCI_LINT_VERSION}-linux-${TARGETARCH}.tar.gz"
+          wget --progress=dot:giga "https://github.com/${REPOSITORY_NAME}/releases/download/${TAG_NAME}/${RELEASE_FILE_NAME}"
+          tar -zxvf "${RELEASE_FILE_NAME}"
+          mv -v "golangci-lint-${GOLANGCI_LINT_VERSION}-linux-${TARGETARCH}/golangci-lint" "${BINARY_NAME}"
+          install -v -m 0755 "${BINARY_NAME}" ~/.local/bin
+
+      - name: Cache golangci-lint analysis
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.cache/golangci-lint
+          key: ${{ runner.os }}-golangci-lint-cache-${{ github.ref_name }}
+          restore-keys: |
+            ${{ runner.os }}-golangci-lint-cache-
+
+      - name: Run golangci-lint
+        run: |
+          MODULES=$(find . -name 'go.mod' -not -path '*/vendor/*' -not -path '*/.terragrunt-cache/*' -exec dirname {} \; | sort -u)
+          for dir in ${MODULES}; do
+            echo "::group::golangci-lint ${dir}"
+            pushd "${dir}" > /dev/null
+            golangci-lint run ./...
+            popd > /dev/null
+            echo "::endgroup::"
+          done

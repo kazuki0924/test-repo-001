@@ -1,0 +1,38 @@
+[
+  {
+    "data": {
+      "node": {
+        "fields": {
+          "nodes": [
+            {
+              "id": "PVTF_iter1",
+              "name": "Sprint",
+              "configuration": {
+                "iterations": [
+                  {
+                    "id": "PVTI_past",
+                    "title": "Sprint Past",
+                    "startDate": "2024-01-01",
+                    "duration": 14
+                  },
+                  {
+                    "id": "PVTI_current",
+                    "title": "Sprint Current",
+                    "startDate": "2025-01-01",
+                    "duration": 14
+                  },
+                  {
+                    "id": "PVTI_next",
+                    "title": "Sprint Next",
+                    "startDate": "2027-06-01",
+                    "duration": 14
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+]

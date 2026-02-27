@@ -1,0 +1,1 @@
+../../../../../../infra/terraform/aws/shared/dns_delegated.auto.tfvars

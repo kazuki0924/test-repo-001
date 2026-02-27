@@ -1,0 +1,18 @@
+mutation CreateIssueType(
+  $ownerId: ID!
+  $name: String!
+  $description: String!
+  $color: IssueTypeColor!
+  $isEnabled: Boolean!
+) {
+  createIssueType(
+    input: { ownerId: $ownerId, name: $name, description: $description, color: $color, isEnabled: $isEnabled }
+  ) {
+    issueType {
+      id
+      name
+      description
+      color
+    }
+  }
+}

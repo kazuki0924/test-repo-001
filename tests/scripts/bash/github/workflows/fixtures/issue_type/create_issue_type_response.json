@@ -1,0 +1,13 @@
+{
+  "data": {
+    "createIssueType": {
+      "issueType": {
+        "id": "IT_kwDOBNoyCc4BlmSm",
+        "name": "Hoge",
+        "description": "for testing",
+        "color": "ORANGE",
+        "isEnabled": true
+      }
+    }
+  }
+}

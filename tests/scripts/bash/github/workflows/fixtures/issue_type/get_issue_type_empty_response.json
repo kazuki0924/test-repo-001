@@ -1,0 +1,15 @@
+[
+  {
+    "data": {
+      "organization": {
+        "issueTypes": {
+          "pageInfo": {
+            "endCursor": "NQ",
+            "hasNextPage": false
+          },
+          "nodes": []
+        }
+      }
+    }
+  }
+]

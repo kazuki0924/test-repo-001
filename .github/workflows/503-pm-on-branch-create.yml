@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Automation for when a branch is created
+# ---
+# branch作成をトリガーに実行されるワークフロー
+
+name: 503-pm-on-branch-create
+
+run-name: pm-on-branch-create
+
+on:
+  # Triggered when a branch or tag is created
+  # eslint-disable-next-line yml/no-empty-mapping-value
+  create:
+
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Created branch name
+        required: true
+        default: feat/issue-101/test-issue-for-testing-gh-actions
+        type: string
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  BRANCH_NAME: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.event.ref }}
+
+jobs:
+  branch-created:
+    name: branch-created
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Don't run if the event is a tag creation or an automated branch
+    if: ${{ github.event.ref_type != 'tag' && !startsWith(github.event.ref, 'dependabot/') && !startsWith(github.event.ref, 'release-please') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Authenticate with GitHub App
+        uses: actions/create-github-app-token@v2.2.1
+        id: app-token
+        with:
+          app-id: ${{ vars.GH_APP_PLATFORM_INSTALLATION_ACCESS_TOKEN_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PLATFORM_INSTALLATION_ACCESS_TOKEN_PRIVATE_KEY }}
+
+      - name: Extract and set ISSUE_NUMBER from branch name
+        env:
+          BRANCH_NAME: ${{ env.BRANCH_NAME }}
+        run: bash ./scripts/bash/github/actions/extract_issue_number_from_branch_name.sh
+
+      - name: Extract and set GH_ORG and GH_REPO_NAME from "owner/repo" string
+        env:
+          OWNER_REPO: ${{ github.repository }}
+        run: bash ./scripts/bash/github/actions/set_owner_repo_vars.sh
+
+      # GitHub Project Itemとリンクされたbranchが作成されたらItemのステータスを'In Progress'に更新する
+      - name: Update Project Item Status Field to In Progress
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_ORG: ${{ env.GH_ORG }}
+          GH_REPO_NAME: ${{ env.GH_REPO_NAME }}
+          ISSUE_NUMBER: ${{ env.ISSUE_NUMBER }}
+          PROJECT_ITEM_STATUS: In Progress
+        run: bash ./scripts/bash/github/workflows/projects_update_status.sh

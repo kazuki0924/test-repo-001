@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Caller workflow for infra CD. Detailed steps are in the callee workflow.
+# ---
+# インフラCDの呼び出し元ワークフロー。詳細は呼び出し先のワークフローを参照
+
+name: 101-cd-infra-terraform-aws-dev
+
+run-name: cd-infra-terraform-aws-dev
+
+on:
+  pull_request:
+    branches:
+      - dev
+    paths:
+      - "infra/terraform/aws/**/*.tf"
+      - "infra/terraform/aws/**/*.tfvars"
+      - "infra/terraform/aws/**/*.tftpl"
+      - "infra/terraform/aws/**/*.hcl"
+    types:
+      - closed
+
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  cd-terraform-aws:
+    name: cd-terraform-aws
+    if: ${{ github.event.pull_request.merged == true || github.event_name == 'workflow_dispatch' }}
+    uses: ./.github/workflows/803-callee-cd-infra-terraform-terragrunt.yml
+    with:
+      AWS_ACCOUNT_ID: "${{ vars[format('AWS_ACCOUNT_ID_{0}', github.base_ref || github.ref_name)] }}"
+      ENVIRONMENT: ${{ github.base_ref || github.ref_name }}
+      WORK_DIR: "infra/terraform/aws/environments/${{ github.base_ref || github.ref_name }}"

@@ -1,0 +1,56 @@
+identity_center = {
+  groups = [
+    {
+      name_short   = "sre"
+      display_name = "SRE"
+      description  = "SRE group with admin access to all accounts"
+    },
+    {
+      name_short   = "project-a-admin"
+      display_name = "Project A Administrators"
+      description  = "Admin access to Project A accounts"
+    },
+    {
+      name_short   = "project-a-dev"
+      display_name = "Project A Developers"
+      description  = "Developer access to Project A accounts"
+    }
+  ]
+  permission_sets = [
+    {
+      name_short          = "admin"
+      description         = "Administrator access"
+      managed_policy_arns = ["arn:aws:iam::aws:policy/AdministratorAccess"]
+    },
+    {
+      name_short          = "dev"
+      description         = "Developer access"
+      managed_policy_arns = ["arn:aws:iam::aws:policy/PowerUserAccess"]
+    }
+  ]
+  account_assignments = [
+    # sre: admin for all accounts
+    {
+      permission_set_name_short = "admin"
+      principal_name_short      = "sre"
+      target_account_name_short = "platform"
+    },
+    {
+      permission_set_name_short = "admin"
+      principal_name_short      = "sre"
+      target_account_name_short = "project-a-dev" # orgで定義されているアカウントのname_shortを指定(アカウントIDは自動解決)
+    },
+    # project-a-admin: admin for project-a-* accounts
+    {
+      permission_set_name_short = "admin"
+      principal_name_short      = "project-a-admin"
+      target_account_name_short = "project-a-dev"
+    },
+    # project-a-dev: dev for project-a-* accounts
+    {
+      permission_set_name_short = "dev"
+      principal_name_short      = "project-a-dev"
+      target_account_name_short = "project-a-dev"
+    }
+  ]
+}

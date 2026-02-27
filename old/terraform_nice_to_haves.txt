@@ -1,0 +1,1 @@
+- have master_terragrunt.hcl in each infra module. It should have symlinks to each root module instead of having them copy and pase each time

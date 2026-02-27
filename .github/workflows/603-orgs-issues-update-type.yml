@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Updates GitHub Issue Type for GitHub Organizations
+# ---
+# GitHub Issue Typeを更新する
+
+name: 603-orgs-issues-update-type
+
+run-name: orgs-issues-update-type
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue_type_name:
+        description: Name of the Issue Type to update
+        required: true
+        type: string
+      description:
+        description: New description for the Issue Type
+        required: true
+        type: string
+      issue_type_color:
+        description: "New color for the Issue Type (one of: BLUE, PURPLE, PINK, RED, ORANGE, YELLOW, GREEN)"
+        required: true
+        default: GREEN
+        type: string
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  update-issue-type:
+    name: update-issue-type
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Authenticate with GitHub App
+        uses: actions/create-github-app-token@v2.2.1
+        id: app-token
+        with:
+          app-id: ${{ vars.GH_APP_PLATFORM_INSTALLATION_ACCESS_TOKEN_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PLATFORM_INSTALLATION_ACCESS_TOKEN_PRIVATE_KEY }}
+
+      - name: Update GitHub Issue Type
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_ORG: ${{ github.repository_owner }}
+          ISSUE_TYPE_NAME: ${{ github.event.inputs.issue_type_name }}
+          ISSUE_TYPE_DESCRIPTION: ${{ github.event.inputs.description }}
+          ISSUE_TYPE_COLOR: ${{ github.event.inputs.issue_type_color }}
+        run: bash ./scripts/bash/github/workflows/orgs_crud_issue_type.sh update

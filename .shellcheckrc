@@ -1,0 +1,16 @@
+# refs:
+# - Docs: https://github.com/koalaman/shellcheck/blob/master/shellcheck.1.md
+#   - ShellCheck Wiki: Optional
+#     - https://www.shellcheck.net/wiki/Optional
+#   - ShellCheck Wiki: Directive
+#     - https://www.shellcheck.net/wiki/Directive
+
+# Written for: SHELLCHECK_VERSION="0.11.0"
+
+disable=SC1090,SC1091,SC2310
+
+enable=all
+
+external-sources=true
+
+shell=bash

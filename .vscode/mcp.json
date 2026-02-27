@@ -1,0 +1,113 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "github_token",
+      "description": "GitHub Personal Access Token",
+      "password": true
+    }
+  ],
+  "servers": {
+    // ----------
+    // github
+    // ----------
+    // https://github.com/github/github-mcp-server
+    // "github": {
+    //   "command": "docker",
+    //   "args": ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "ghcr.io/github/github-mcp-server:latest"],
+    //   "env": {
+    //     "GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github_token}"
+    //   }
+    // },
+    // ----------
+    // hashicorp
+    // ----------
+    // https://github.com/hashicorp/terraform-mcp-server
+    // "terraform": {
+    //   "command": "docker",
+    //   "args": ["run", "-i", "--rm", "hashicorp/terraform-mcp-server:latest"]
+    // },
+    // ----------
+    // awslabs
+    // ----------
+    // https://github.com/awslabs/mcp/blob/main/src/core-mcp-server/README.md
+    // "awslabs.core-mcp-server": {
+    //   "command": "uvx",
+    //   "args": ["awslabs.core-mcp-server@latest"],
+    //   "env": {
+    //     "FASTMCP_LOG_LEVEL": "ERROR"
+    //   }
+    // },
+    // https://github.com/awslabs/mcp/blob/main/src/aws-documentation-mcp-server/README.md
+    // "awslabs.aws-documentation-mcp-server": {
+    //   "command": "uvx",
+    //   "args": ["awslabs.aws-documentation-mcp-server@latest"],
+    //   "env": {
+    //     "FASTMCP_LOG_LEVEL": "ERROR"
+    //   }
+    // },
+    // https://github.com/awslabs/mcp/blob/main/src/aws-diagram-mcp-server/README.md
+    // "awslabs.aws-diagram-mcp-server": {
+    //   "command": "uvx",
+    //   "args": ["awslabs.aws-diagram-mcp-server@latest"],
+    //   "env": {
+    //     "FASTMCP_LOG_LEVEL": "ERROR"
+    //   }
+    // },
+    // https://github.com/awslabs/mcp/blob/main/src/terraform-mcp-server/README.md
+    // "awslabs.terraform-mcp-server": {
+    //   "command": "uvx",
+    //   "args": ["awslabs.terraform-mcp-server@latest"],
+    //   "env": {
+    //     "FASTMCP_LOG_LEVEL": "ERROR"
+    //   }
+    // },
+    // ----------
+    // Context7
+    // ----------
+    // https://github.com/upstash/context7
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@latest"],
+      "type": "stdio"
+    },
+    // ----------
+    // Playwright
+    // ----------
+    // https://github.com/microsoft/playwright-mcp
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@anthropic-ai/mcp-server-playwright@latest"],
+      "type": "stdio"
+    }
+    // ----------
+    // DuckDuckGo
+    // ----------
+    // https://github.com/nickclyde/duckduckgo-mcp-server
+    // "duckduckgo": {
+    //   "command": "uvx",
+    //   "args": ["duckduckgo-mcp-server@latest"]
+    // },
+    // ----------
+    // modelcontextprotocol/servers
+    // ----------
+    // https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem
+    // "filesystem": {
+    //   "command": "npx",
+    //   "args": ["-y", "@modelcontextprotocol/server-filesystem@latest", "${workspaceFolder}"]
+    // },
+    // https://github.com/modelcontextprotocol/servers/tree/main/src/sequentialthinking
+    // "sequential-thinking": {
+    //   "command": "npx",
+    //   "args": ["-y", "@modelcontextprotocol/server-sequential-thinking@latest"]
+    // },
+    // https://github.com/modelcontextprotocol/servers/tree/main/src/memory
+    // "memory": {
+    //   "command": "npx",
+    //   "args": ["-y", "@modelcontextprotocol/server-memory@latest"],
+    //   "env": {
+    //     "MEMORY_FILE_PATH": "${workspaceFolder}/mcp-server-memory/memory.json"
+    //   }
+    // }
+  }
+}

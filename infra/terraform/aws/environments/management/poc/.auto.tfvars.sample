@@ -1,0 +1,40 @@
+# route53_zone_id and domain_name are automatically provided by terragrunt dependency on dns_root module.
+# route53_zone_idとdomain_nameはterragruntのdependencyによりdns_root moduleから自動的に提供される。
+# To deploy without a custom domain (CloudFront default domain only), remove the dns_root dependency
+# from terragrunt.hcl and leave route53_zone_id/domain_name unset (defaults to empty).
+
+# vpc = {
+#   name_short           = "poc"
+#   cidr_block           = "10.0.0.0/16"
+#   public_subnet_count  = 2
+#   private_subnet_count = 2
+# }
+
+# s3_frontend = {
+#   name_short = "frontend"
+# }
+
+# acm = {
+#   name_short = "poc"
+# }
+
+# security_groups = {
+#   alb = {
+#     name_short = "poc"
+#   }
+#   ecs = {
+#     name_short = "poc"
+#   }
+# }
+
+# alb = {
+#   name_short = "poc"
+# }
+
+# ecs = {
+#   cluster_name_short = "poc"
+# }
+
+# cloudfront = {
+#   name_short = "poc"
+# }

@@ -1,0 +1,79 @@
+# color: 708090
+root:
+  - root
+
+# color: 0075ca
+adr:
+  - adr
+  - ADR
+
+# color: d876e3
+nfr:
+  - nfr
+  - NFR
+  - 非機能要件
+
+# color: e4e669
+conventions:
+  - conventions
+  - Conventions
+  - 規約
+
+# color: 0e8a16
+manuals:
+  - manuals
+  - 手順書
+
+# color: fbca04
+standards:
+  - standards
+  - Standards
+  - 標準書
+
+# color: c5def5
+style-guide:
+  - style-guide
+  - スタイルガイド
+  - コーディング規約
+
+# color: f9d0c4
+instructions:
+  - instructions
+  - Instructions
+  - 指示書
+
+# color: 1d76db
+bash:
+  - bash
+
+# color: 5319e7
+bats:
+  - bats
+  - BATS
+
+# color: 844fba
+terraform:
+  - terraform
+  - Terraform
+
+# color: d93f0b
+probot:
+  - probot
+
+# color: 006b75
+github-actions:
+  - GitHub Actions
+  - github-actions
+  - GitHub Workflows
+  - github-workflows
+
+# color: 0d1117
+vscode:
+  - .vscode
+
+# color: e99695
+devcontainers:
+  - devcontainers
+  - devcontainer
+  - Devcontainers
+  - Devcontainer

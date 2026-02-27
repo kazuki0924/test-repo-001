@@ -1,0 +1,1 @@
+../../../shared/variables_aws.tf

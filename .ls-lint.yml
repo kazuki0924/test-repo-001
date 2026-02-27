@@ -1,0 +1,54 @@
+# eslint-disable yml/key-name-casing
+
+# refs:
+# - Docs:
+#   - Rules: https://ls-lint.org/2.3/configuration/the-rules.html
+
+# Written for: LS_LINT_VERSION="2.3.1"
+
+ls:
+  .tsx: kebab-case
+  .ts: camelCase | regex:^[a-z][a-z0-9]*\.config$
+  .js: camelCase | kebab-case | regex:^[a-z][a-z0-9]*\.config$
+  .html: kebab-case
+  .css: kebab-case | camelCase
+  # TanStack Router: ファイルベースルーティング
+  # __root.tsx 等の特殊プレフィックス + kebab-case のパス名を許可
+  src/routes:
+    .tsx: kebab-case | regex:^__[a-z][a-zA-Z0-9]*$
+  .toml: kebab-case
+  .md: kebab-case | screamingsnakecase
+  .json: kebab-case | snake_case
+  .jsonc: kebab-case
+  .yml: kebab-case
+  .yaml: kebab-case
+  .png: kebab-case
+  .hcl: snake_case
+  .tf: snake_case
+  .tfvars: snake_case
+  .py: snake_case
+  .go: snake_case
+  .sh: snake_case
+  .bats: snake_case
+  .devcontainer:
+    .dir: kebab-case | lowercase
+  .github:
+    .dir: kebab-case | screamingsnakecase | lowercase
+  docs:
+    .dir: kebab-case
+  infra/terraform:
+    .dir: snake_case
+  scripts:
+    .dir: snake_case
+  tests:
+    .dir: snake_case
+ignore:
+  - .git
+  - .vscode
+  - .github
+  - node_modules
+  - dist
+  - src/routeTree.gen.ts
+  - src/lib/api/orval
+  - src/vite-env.d.ts
+  - tsconfig.tsbuildinfo

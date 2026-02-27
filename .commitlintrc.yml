@@ -1,0 +1,9 @@
+# refs:
+# - Docs:
+#   - Rules: https://commitlint.js.org/reference/rules.html
+#   - config-conventional: https://github.com/conventional-changelog/commitlint/tree/master/@commitlint/config-conventional
+
+# Written for: COMMITLINT_VERSION="20.4.1"
+
+extends:
+  - "@commitlint/config-conventional"

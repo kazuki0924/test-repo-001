@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "${CHART_NAME}.fullname" . }}
+  labels:
+    app.kubernetes.io/name: {{ include "${CHART_NAME}.name" . }}
+    helm.sh/chart: {{ include "${CHART_NAME}.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "${CHART_NAME}.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "${CHART_NAME}.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+      annotations:
+        checksum/config: {{ include (print ${DOLLAR}.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/secret: {{ include (print ${DOLLAR}.Template.BasePath "/secret.yaml") . | sha256sum }}
+        cluster-autoscaler.kubernetes.io/safe-to-evict: "true"
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ index .Values "image" "${CHART_NAME}" "repository" }}:{{ index .Values "image" "${CHART_NAME}" "tag" }}"
+          imagePullPolicy: {{ index .Values "image" "${CHART_NAME}" "pullPolicy" }}
+          command:
+            - ./${CHART_NAME}
+          args:
+            - -p
+            - 127.0.0.1:1443
+          resources:
+{{- toYaml (index .Values "resources") | nindent 12 }}
+          env:
+            - name: DB_HOST
+              value: {{ index .Values "${CHART_NAME}" "database" "host" | quote }}
+            - name: DB_PORT
+              value: {{ index .Values "${CHART_NAME}" "database" "port" | quote }}
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "${CHART_NAME}.fullname" . }}
+                  key: database.username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "${CHART_NAME}.fullname" . }}
+                  key: database.password
+            - name: DB_NAME
+              value: {{ index .Values "${CHART_NAME}" "database" "name" | quote }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+    {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}

@@ -1,0 +1,14 @@
+output "sso_start_url" {
+  description = "AWS SSO start URL (dual-stack: supports both IPv4 and IPv6)"
+  value       = module.sso.sso_start_url
+}
+
+output "identity_store_users" {
+  description = "Identity Center users (name_short => user_id)"
+  value       = module.sso.identity_store_users
+}
+
+output "identity_store_groups" {
+  description = "Identity Center groups (name_short => group_id)"
+  value       = module.sso.identity_store_groups
+}

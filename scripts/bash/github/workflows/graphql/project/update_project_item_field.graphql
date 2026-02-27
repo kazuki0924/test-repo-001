@@ -1,0 +1,60 @@
+mutation UpdateProjectV2ItemFieldValue(
+  $projectId: ID!
+  $itemId: ID!
+  $fieldId: ID!
+  $singleSelectOptionId: String
+  $date: Date
+  $iterationId: String
+  $text: String
+) {
+  updateProjectV2ItemFieldValue(
+    input: {
+      projectId: $projectId
+      itemId: $itemId
+      fieldId: $fieldId
+      value: { singleSelectOptionId: $singleSelectOptionId, date: $date, iterationId: $iterationId, text: $text }
+    }
+  ) {
+    projectV2Item {
+      id
+      fieldValues(first: 100) {
+        nodes {
+          ... on ProjectV2ItemFieldSingleSelectValue {
+            name
+            field {
+              ... on ProjectV2SingleSelectField {
+                name
+              }
+            }
+          }
+          ... on ProjectV2ItemFieldDateValue {
+            date
+            field {
+              ... on ProjectV2Field {
+                name
+              }
+            }
+          }
+          ... on ProjectV2ItemFieldIterationValue {
+            title
+            startDate
+            duration
+            field {
+              ... on ProjectV2IterationField {
+                name
+              }
+            }
+          }
+          ... on ProjectV2ItemFieldTextValue {
+            text
+            field {
+              ... on ProjectV2Field {
+                name
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

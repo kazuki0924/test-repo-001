@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Deletes GitHub Issue Type for GitHub Organizations
+# ---
+# GitHub Issue Typeを削除する
+
+name: 604-orgs-issues-delete-type
+
+run-name: orgs-issues-delete-type
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue_type_name:
+        description: Name of the Issue Type to delete
+        required: true
+        type: string
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  delete-issue-type:
+    name: delete-issue-type
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Authenticate with GitHub App
+        uses: actions/create-github-app-token@v2.2.1
+        id: app-token
+        with:
+          app-id: ${{ vars.GH_APP_PLATFORM_INSTALLATION_ACCESS_TOKEN_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PLATFORM_INSTALLATION_ACCESS_TOKEN_PRIVATE_KEY }}
+
+      - name: Delete GitHub Issue Type
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_ORG: ${{ github.repository_owner }}
+          ISSUE_TYPE_NAME: ${{ github.event.inputs.issue_type_name }}
+        run: bash ./scripts/bash/github/workflows/orgs_crud_issue_type.sh delete

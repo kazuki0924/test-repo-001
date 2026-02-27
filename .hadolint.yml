@@ -1,0 +1,29 @@
+# refs:
+# - Docs:
+#   - Rules: https://github.com/hadolint/hadolint#rules
+
+# Written for: HADOLINT_VERSION="2.14.0"
+
+failure-threshold: error               # name of threshold level (error | warning | info | style | ignore | none)
+format: tty # Output format (tty | json | checkstyle | codeclimate | gitlab_codeclimate | gnu | codacy)
+ignored:                       # list of rules
+  - DL4001
+# ラベルを付与する場合は設定:
+# label-schema:                           # See Linting Labels below for specific label-schema details
+#   author: string                        # Your name
+#   contact: string                       # email address
+#   created: timestamp                    # rfc3339 datetime
+#   version: string                       # semver
+#   documentation: string                 # url
+#   git-revision: string                  # hash
+#   license: string                       # spdx
+no-color: false
+no-fail: false
+# override:
+#   error: [string]                       # list of rules
+#   warning: [string]                     # list of rules
+#   info: [string]                        # list of rules
+#   style: [string]                       # list of rules
+# strict-labels: boolean                  # true | false
+# disable-ignore-pragma: boolean          # true | false
+# trustedRegistries: string | [string]    # registry or list of registries

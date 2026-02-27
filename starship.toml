@@ -1,0 +1,55 @@
+# refs:
+# - Docs:
+#   - Configuration: https://starship.rs/config/
+
+# Written for: STARSHIP_VERSION="1.24.2"
+
+# Get editor completions based on the config schema
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Inserts a blank line between shell prompts
+add_newline = true
+
+# No Nerd Fonts Preset
+# https://starship.rs/presets/no-nerd-font
+[battery]
+full_symbol        = "• "
+charging_symbol    = "⇡ "
+discharging_symbol = "⇣ "
+unknown_symbol     = "❓ "
+empty_symbol       = "❗ "
+
+[erlang]
+symbol = "ⓔ "
+
+[nodejs]
+symbol = "[⬢](bold green) "
+
+[pulumi]
+symbol = "🧊 "
+
+[typst]
+symbol = "t "
+
+# User config
+[aws]
+format        = 'on [$symbol($profile )(\($region\) )]($style)'
+force_display = true
+
+[directory]
+truncate_to_repo = false
+
+[env_var.AWS_CLI_VERSION]
+symbol = "aws-cli v"
+format = "[$symbol$env_value]($style) "
+style  = 'bold yellow'
+
+[env_var.TERRAFORM_VERSION]
+symbol = "terraform v"
+format = "[$symbol$env_value]($style) "
+style  = 'bold 105'
+
+[env_var.TERRAGRUNT_VERSION]
+symbol = "terragrunt v"
+format = "[$symbol$env_value]($style) "
+style  = 'bold 110'

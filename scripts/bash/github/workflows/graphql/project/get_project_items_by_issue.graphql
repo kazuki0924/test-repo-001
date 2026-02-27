@@ -1,0 +1,20 @@
+query Repository($owner: String!, $repo: String!, $issueNumber: Int!, $endCursor: String) {
+  repository(owner: $owner, name: $repo) {
+    issue(number: $issueNumber) {
+      projectItems(first: 20, after: $endCursor) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+        nodes {
+          id
+          project {
+            title
+            closed
+            id
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-action.json
+
+# refs:
+# - composite actions:
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/creating-a-composite-action
+
+name: setup-path
+
+description: |
+  setup PATH
+  ---
+  PATHのセットアップを行う
+
+runs:
+  using: composite
+  steps:
+    - name: Setup path
+      shell: bash
+      run: |
+        mkdir -p "${HOME}/.local/bin"
+        echo "${HOME}/.local/bin" >> ${GITHUB_PATH}

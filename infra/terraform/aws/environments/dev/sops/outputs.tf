@@ -1,0 +1,1 @@
+../../../../../../infra/terraform/aws/shared/templatefile/sops/outputs.tf.tftpl

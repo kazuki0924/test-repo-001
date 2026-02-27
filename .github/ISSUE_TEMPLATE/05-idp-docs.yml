@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-issue-forms.json
+
+# refs:
+#  - Docs:
+#    - GitHub: Syntax for issue forms
+#      - https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms
+#    - GitHub: Syntax for GitHub's form schema
+#      - https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema
+#    - GitHub: Basic writing and formatting syntax: Alerts
+#      - https://docs.github.com/ja/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts
+#  - 参考にしたIssue Templates:
+#    - opentofu issue templates:
+#      - https://github.com/opentofu/opentofu/blob/main/.github/ISSUE_TEMPLATE/feature_request.yml
+
+name: IDP Docs
+
+title: "<大分類>: <内容>"
+
+description: Internal Developer PlatformのDocumentationチケット用のIssueテンプレート
+
+labels:
+  - idp
+  - platform-team
+
+projects:
+  - idp
+
+type: Documentation # .github/workflows/301-orgs-issues-create-recommended-types.ymlでIssue type: Documentationが作成されている前提
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issueタイトル例:
+
+        - `adr: add k8s cd adr`
+        - `nfr: add security nfr`
+
+        `<大分類>`はこちらを参考にしてください: [当repositoryにおける<大分類(scope)>まとめ](https://github.com/my-org/project-a/blob/dev/docs/conventions/git-commit-message.md#typescope-examples)
+
+  - type: markdown
+    attributes:
+      value: |
+        IDPのDocumentationチケットを作成するためのIssueテンプレート
+
+        #### はじめに
+
+        - `title`は英語推奨
+        - `title`から`:`は消さないでください
+
+  - type: textarea
+    id: alerts
+    attributes:
+      label: Alerts
+      description: アラートの表示(必要に応じて追記してください)
+      placeholder: アラートの表示(必要に応じて追記してください)
+      value: |
+        > [!IMPORTANT]
+        > [ブランチ命名規則](https://github.com/my-org/project-a/blob/dev/docs/conventions/git-branch-naming.md)、[コミットメッセージ規則](https://github.com/my-org/project-a/blob/dev/docs/conventions/git-commit-message.md)、[ドキュメント用PRテンプレート](https://github.com/my-org/project-a/blob/dev/.github/PULL_REQUEST_TEMPLATE/03-docs-ja.md)を確認してください
+        <!-- その他、IMPORTANTに追記することがある場合はここに記載してください -->
+
+        > [!NOTE]
+        > - Issue Typeを`Feature`、`Bug`、`Documentation`など、[ブランチ命名規則](https://github.com/my-org/project-a/blob/dev/docs/conventions/git-branch-naming.md)に対応するTypeへ変更するたびに[202-utils-on-issue-typed.yml](/.github/workflows/202-utils-on-issue-typed.yml)によってtitleから以下の形式でブランチ名を生成し、そのブランチを作成するコマンドがIssueにコメントされます
+        >   - `feat/issue-<issue-number>/<scope(大分類)>-<description(内容)>`(`:`やスペースは`-`で置換される)
+        >   - titleが英語で書かれている場合、そのままブランチ名に使用されます
+        >   - titleが日本語で書かれている場合、[actions/ai-inference](https://github.com/actions/ai-inference)によって英訳され、ブランチ名に使用されます
+        >     - 複雑なブランチ名になったりすることが多々あったりするため、可能な限りtitleは日本語ではなく、シンプルな英語にしておくことを推奨
+        >   - PR作成時、ブランチ名をもとにPRのタイトルが以下の形式で自動更新されます
+        >     - `feat(scope): description`
+        <!-- その他、NOTEに追記することがある場合はここに記載してください -->
+
+        > [!TIP]
+        > `gh`でPRを作成するコマンド: `gh pr create --title "Update me" --template "01-general-ja.md" --web`
+        > `期日(Due Date)`、`緊急度(Urgency Level)`、`要求レベル(Requirements Level)`はIssue作成後の画面の右側のProjectsフィールドで設定が可能です([参考画像](https://github.com/my-org/project-a/blob/dev/docs/images/003-issue-template-projects-field.png))
+        <!-- その他、TIPに追記することがある場合はここに記載してください -->
+
+        <!--
+        以下のアラート群は記載例です。使う場合はコメントインしてください。
+
+        > [!WARNING]
+        > 注意事項など
+
+        > [!CAUTION]
+        > 絶対にやってはいけないことなど
+        -->
+    validations:
+      required: false
+
+  - type: textarea
+    id: task
+    attributes:
+      label: Description
+      description: ドキュメント作成・更新の目的と概要を記載してください
+      placeholder: ドキュメント作成・更新の目的と概要を記載してください
+      value: |
+        <!-- このドキュメント作成・更新の概要を簡潔に記載してください -->
+
+        ### 目的
+
+        <!-- このドキュメント作成・更新の目的を記載してください -->
+
+        ### タスク一覧
+
+        <!-- 考えられるタスクがある場合は記載してください -->
+
+        - [ ] TODO-1
+    validations:
+      required: true
+
+  - type: input
+    id: slack-message
+    attributes:
+      label: (任意) Slackメッセージ
+      description: 必要であれば発端となったSlackメッセージのURLを記載してください
+      placeholder: https://project.slack.com/archives/C031U1PJ6A3
+
+  - type: textarea
+    id: refs
+    attributes:
+      label: refs
+      description: 参考リソース(URL、既存ドキュメント、コードなど)があれば記載してください
+      placeholder: 参考リソース(URL、既存ドキュメント、コードなど)があれば記載してください
+      value: |
+        - [example1](https://example.com)
