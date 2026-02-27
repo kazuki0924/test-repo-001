@@ -1,0 +1,447 @@
+{
+  // ref: https://code.visualstudio.com/docs/getstarted/settings
+
+  // Workspace settings sensible defaults
+
+  // You can override these in user's settings.json
+
+  // [VSCode: Editor / Display]
+  // https://code.visualstudio.com/docs/editor/settings
+  "application.experimental.rendererProfiling": true,
+  "editor.bracketPairColorization.enabled": true,
+  "editor.bracketPairColorization.independentColorPoolPerBracketType": true,
+  "editor.codeActions.triggerOnFocusChange": true,
+  "editor.copyWithSyntaxHighlighting": false,
+  "editor.cursorSmoothCaretAnimation": "on",
+  "editor.experimental.preferTreeSitter.css": true,
+  "editor.experimental.preferTreeSitter.ini": true,
+  "editor.experimental.preferTreeSitter.regex": true,
+  "editor.experimental.preferTreeSitter.typescript": true,
+  // Cascadia Code will be used if installed
+  // To install cascadia-code:
+  // https://github.com/microsoft/cascadia-code
+  // macOS/Linux:
+  // brew install --cask font-cascadia-code-nf
+  "editor.fontFamily": "'Cascadia Code NF', 'Cascadia Mono NF', 'Cascadia Code PL', 'Cascadia Mono PL', 'Cascadia Code', 'Cascadia Mono', Menlo, Monaco, 'Courier New', monospace",
+  "editor.formatOnPaste": false,
+  "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
+  "editor.guides.bracketPairs": true,
+  "editor.inlineSuggest.suppressSuggestions": true,
+  "editor.linkedEditing": true,
+  "editor.minimap.enabled": false,
+  "editor.quickSuggestions": {
+    "comments": "on",
+    "strings": "on"
+  },
+  "editor.smoothScrolling": true,
+  "editor.snippetSuggestions": "bottom",
+  "editor.suggest.preview": false,
+  "editor.suggest.shareSuggestSelections": true,
+  "editor.suggest.showStatusBar": true,
+  "editor.tabSize": 2,
+  "editor.wordWrap": "on",
+  // [VSCode: Explorer / File Navigation]
+  // https://code.visualstudio.com/docs/getstarted/settings#_explorer
+  "explorer.confirmDelete": false,
+  "explorer.confirmDragAndDrop": false,
+  "explorer.fileNesting.enabled": true,
+  "explorer.incrementalNaming": "smart",
+  "explorer.openEditors.sortOrder": "fullPath",
+  "explorer.sortOrder": "type",
+  "explorer.sortOrderLexicographicOptions": "upper",
+  // [VSCode: Files]
+  // https://code.visualstudio.com/docs/getstarted/settings#_files
+  "files.associations": {
+    ".bash_history": "text",
+    ".env*": "dotenv",
+    "*.bats": "shellscript",
+    ".terraformrc": "hcl",
+    "root*.hcl": "hcl",
+    "terragrunt.hcl": "hcl",
+    "*.tftpl": "jinjaform",
+    "user-settings.json": "jsonc",
+    "**/fixtures/helm/**/*.yml": "helm"
+  },
+  "files.autoGuessEncoding": true,
+  "files.autoSave": "afterDelay",
+  "files.defaultLanguage": "${activeEditorLanguage}",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  // [VSCode: Diff Editor]
+  // https://code.visualstudio.com/docs/getstarted/settings#_diff-editor
+  "diffEditor.codeLens": true,
+  "diffEditor.experimental.showMoves": true,
+  "diffEditor.experimental.useTrueInlineView": true,
+  "diffEditor.hideUnchangedRegions.enabled": false,
+  // [VSCode: Terminal]
+  // https://code.visualstudio.com/docs/getstarted/settings#_terminal
+  "terminal.integrated.cursorBlinking": true,
+  "terminal.integrated.defaultProfile.linux": "bash",
+  "terminal.integrated.enableVisualBell": true,
+  "terminal.integrated.localEchoEnabled": "auto",
+  "terminal.integrated.macOptionIsMeta": true,
+  "terminal.integrated.scrollback": 10000,
+  "terminal.integrated.smoothScrolling": true,
+  "terminal.integrated.suggest.enabled": true,
+  "terminal.integrated.tabs.title": "${process}${separator}${workspaceFolderName}",
+  // [VSCode: Workbench]
+  // https://code.visualstudio.com/docs/getstarted/settings#_workbench
+  "workbench.colorTheme": "Default Dark Modern",
+  "workbench.iconTheme": "symbols",
+  // [VSCode: Search]
+  // https://code.visualstudio.com/docs/getstarted/settings#_search
+  "search.quickOpen.history.filterSortOrder": "recency",
+  "search.searchView.keywordSuggestions": true,
+  "search.searchView.semanticSearchBehavior": "manual",
+  "search.seedOnFocus": true,
+  "search.seedWithNearestWord": true,
+  "search.showLineNumbers": true,
+  "search.smartCase": true,
+  "search.sortOrder": "type",
+  // [VSCode: Problems]
+  // https://code.visualstudio.com/docs/getstarted/settings#_problems
+  "problems.showCurrentInStatus": true,
+  // [VSCode: Source Control Management]
+  // https://code.visualstudio.com/docs/getstarted/settings#_scm
+  "scm.alwaysShowActions": true,
+  "scm.alwaysShowRepositories": true,
+  "scm.autoReveal": true,
+  "scm.defaultViewMode": "tree",
+  "scm.workingSets.enabled": true,
+  // [VSCode: Window]
+  // https://code.visualstudio.com/docs/getstarted/settings#_window
+  "window.density.editorTabHeight": "default",
+  // [VSCode: Extensions]
+  // https://code.visualstudio.com/docs/getstarted/settings#_extensions
+  "extensions.autoRestart": true,
+  "extensions.closeExtensionDetailsOnViewChange": true,
+  // [VSCode: Git]
+  "merge-conflict.autoNavigateNextConflict.enabled": true,
+  // [Git]
+  // GitLens
+  // https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens
+  "git.allowForcePush": true,
+  "git.allowNoVerifyCommit": true,
+  "git.autofetch": "all",
+  "git.autoStash": true,
+  "git.blame.editorDecoration.enabled": true,
+  "git.enableSmartCommit": true,
+  "git.fetchOnPull": true,
+  "git.ignoreRebaseWarning": true,
+  "git.pullBeforeCheckout": true,
+  "git.rebaseWhenSync": true,
+  "git.rememberPostCommitCommand": true,
+  "git.replaceTagsWhenPull": true,
+  "git.showPushSuccessNotification": true,
+  "git.useForcePushWithLease": true,
+  // [GitHub: Copilot]
+  // https://marketplace.visualstudio.com/items?itemName=GitHub.copilot
+  // https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat
+  "github.copilot.chat.codesearch.enabled": true,
+  // "github.copilot.chat.commitMessageGeneration.instructions": [
+  //   {
+  //     "file": ".github/.copilot-commit-message-instructions.md"
+  //   }
+  // ],
+  "github.copilot.chat.generateTests.codeLens": true,
+  "github.copilot.chat.languageContext.typescript.enabled": true,
+  // "github.copilot.chat.pullRequestDescriptionGeneration.instructions": [
+  //   {
+  //     "file": ".github/.copilot-pr-instructions.md"
+  //   }
+  // ],
+  "github.copilot.chat.scopeSelection": true,
+  "github.copilot.enable": {
+    "*": true,
+    "markdown": true,
+    "plaintext": true,
+    "scminput": true
+  },
+  "github.copilot.nextEditSuggestions.enabled": true,
+  "chat.agent.maxRequests": 200,
+  "chat.editing.autoAcceptDelay": 100,
+  "chat.edits2.enabled": true,
+  "chat.mcp.discovery.enabled": {
+    "claude-desktop": true,
+    "windsurf": true,
+    "cursor-global": true,
+    "cursor-workspace": true
+  },
+  "inlineChat.enableV2": true,
+  "inlineChat.holdToSpeech": false,
+  // [GitHub: Pull Requests / Issues]
+  // https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github
+  // https://marketplace.visualstudio.com/items?itemName=ms-vscode.vscode-github-issue-notebooks
+  "githubIssues.issueBranchTitle": "feat/issue-${issueNumber}/${sanitizedLowercaseIssueTitle}",
+  "githubIssues.workingIssueFormatScm": "feat: ${issueTitle}",
+  "githubPullRequests.assignCreated": "${user}",
+  "githubPullRequests.experimental.chat": true,
+  "githubPullRequests.experimental.useQuickChat": true,
+  "githubPullRequests.notifications": "pullRequests",
+  "githubPullRequests.pullRequestDescription": "Copilot",
+  "githubPullRequests.quickDiff": true,
+  "githubPullRequests.showPullRequestNumberInTree": true,
+  "githubPullRequests.useReviewMode": "auto",
+  // [AWS]
+  // AWS Toolkit & Tools
+  // https://marketplace.visualstudio.com/items?itemName=AmazonWebServices.aws-toolkit-vscode
+  "aws.ecs.openTerminalCommand": "/bin/bash",
+  "aws.experiments": {
+    "amazonqChatLSP": true,
+    "amazonqLSP": true,
+    "amazonqLSPInline": true,
+    "jsonResourceModification": true
+  },
+  "aws.telemetry": true,
+  // [Biome]
+  // JSON, JSONC, GraphQL, JavaScript, TypeScript, JSX, TSX Formatter
+  // https://marketplace.visualstudio.com/items?itemName=biomejs.biome
+  "editor.defaultFormatter": "biomejs.biome",
+  "[json, jsonc, graphql, snippets]": {
+    "editor.defaultFormatter": "biomejs.biome",
+    "editor.formatOnSave": true
+  },
+  "[typescript, typescriptreact, javascript, javascriptreact]": {
+    "editor.codeActionsOnSave": {
+      "source.organizeImports.biome": "explicit"
+    },
+    "editor.defaultFormatter": "biomejs.biome",
+    "editor.formatOnSave": true
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "biomejs.biome",
+    "editor.formatOnSave": true
+  },
+  "json.schemaDownload.trustedDomains": {
+    "https://biomejs.dev/": true
+  },
+  // [ESLint]
+  // JavaScript, TypeScript, YAML, JSON, Markdown, Vue, HTML Linter
+  // https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint
+  "eslint.format.enable": true,
+  "eslint.probe": [
+    "astro",
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "html",
+    "mdx",
+    "vue",
+    "yaml",
+    "github-actions-workflow"
+  ],
+  "eslint.useFlatConfig": true,
+  "eslint.validate": [
+    "astro",
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact",
+    "html",
+    "mdx",
+    "vue",
+    "markdown",
+    "json",
+    "jsonc",
+    "yaml",
+    "github-actions-workflow"
+  ],
+  "[dockercompose]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.formatOnSave": true
+  },
+  "[github-actions-workflow]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.formatOnSave": true
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.formatOnSave": true
+  },
+  // [Markdown]
+  // markdownlint
+  // https://marketplace.visualstudio.com/items?itemName=DavidAnson.vscode-markdownlint
+  "[markdown, prompt, instructions]": {
+    "editor.codeActionsOnSave": {
+      "source.fixAll.markdownlint": "always"
+    },
+    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint",
+    "editor.formatOnSave": true
+  },
+  "markdownlint.config": {
+    "default": true,
+    "extends": ".markdownlint.yml"
+  },
+  // Markdown All in One
+  // https://marketplace.visualstudio.com/items?itemName=yzhang.markdown-all-in-one
+  "markdown.extension.completion.enabled": true,
+  "markdown.extension.orderedList.marker": "one",
+  "markdown.extension.showActionButtons": true,
+  "markdown.extension.toc.orderedList": false,
+  "markdown.links.openLocation": "beside",
+  "markdown.occurrencesHighlight.enabled": true,
+  "markdown.validate.enabled": true,
+  "markdown.validate.fileLinks.enabled": "error",
+  "markdown.validate.fragmentLinks.enabled": "error",
+  "markdown.validate.referenceLinks.enabled": "ignore",
+  "markdown.validate.unusedLinkDefinitions.enabled": "error",
+  // [shell]
+  // shfmt
+  // https://marketplace.visualstudio.com/items?itemName=mkhl.shfmt
+  "[shellscript]": {
+    "editor.codeActionsOnSave": {
+      "source.fixAll.shfmt": "always"
+    },
+    "editor.defaultFormatter": "mkhl.shfmt",
+    "editor.formatOnSave": true
+  },
+  // Bash IDE
+  // https://marketplace.visualstudio.com/items?itemName=mads-hartmann.bash-ide-vscode
+  "bashIde.explainshellEndpoint": "http://localhost:5000/",
+  // [Terraform]
+  // HashiCorp Terraform
+  // https://marketplace.visualstudio.com/items?itemName=HashiCorp.terraform
+  "[terraform]": {
+    "editor.defaultFormatter": "hashicorp.terraform",
+    "editor.formatOnSave": true
+  },
+  "[terraform-vars]": {
+    "editor.defaultFormatter": "hashicorp.terraform",
+    "editor.formatOnSave": true
+  },
+  "terraform.codelens.referenceCount": true,
+  "terraform.experimentalFeatures.prefillRequiredFields": true,
+  "terraform.experimentalFeatures.validateOnSave": true,
+  "terraform.languageServer.ignoreSingleFileWarning": false,
+  "terraform.validation.enableEnhancedValidation": true,
+  // [HCL]
+  // HCL Format
+  // https://marketplace.visualstudio.com/items?itemName=fredwangwang.vscode-hcl-format
+  "[hcl]": {
+    "editor.defaultFormatter": "fredwangwang.vscode-hcl-format",
+    "editor.formatOnSave": true
+  },
+  "hclformat.levant_support": true,
+  // [Container]
+  // Container Tools
+  // https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-containers
+  "[dockerfile]": {
+    "editor.defaultFormatter": "ms-azuretools.vscode-containers",
+    "editor.formatOnSave": true
+  },
+  "containers.contexts.showInStatusBar": true,
+  // Kubernetes
+  // https://marketplace.visualstudio.com/items?itemName=ms-kubernetes-tools.vscode-kubernetes-tools
+  "vs-kubernetes": {
+    "vscode-kubernetes.helm-path-linux": "~/.local/bin/helm",
+    "vscode-kubernetes.kubectl-path-linux": "~/.local/bin/kubectl",
+    "vscode-kubernetes.minikube-path-linux": "/root/.local/state/vs-kubernetes/tools/minikube/linux-arm64/minikube"
+  },
+  // [Jsonnet]
+  // Jsonnet Language Server
+  // https://marketplace.visualstudio.com/items?itemName=Grafana.vscode-jsonnet
+  "jsonnet.languageServer.lint": true,
+  // [TOML]
+  // [Even Better TOML]
+  // https://marketplace.visualstudio.com/items?itemName=tamasfe.even-better-toml
+  "evenBetterToml.taplo.bundled": false,
+  // [Vim]
+  // Vim
+  // https://marketplace.visualstudio.com/items?itemName=vscodevim.vim
+  "vim.autoSwitchInputMethod.enable": true,
+  "vim.camelCaseMotion.enable": true,
+  "vim.changeWordIncludesWhitespace": true,
+  "vim.easymotion": true,
+  "vim.handleKeys": {
+    "<C-a>": false,
+    "<C-f>": false
+  },
+  "vim.highlightedyank.enable": true,
+  "vim.hlsearch": true,
+  "vim.incsearch": true,
+  "vim.leader": "<space>",
+  "vim.replaceWithRegister": true,
+  "vim.smartRelativeLine": true,
+  "vim.sneak": true,
+  "vim.targets.enable": true,
+  "vim.useCtrlKeys": true,
+  "vim.useSystemClipboard": true,
+  // [Error]
+  // Error Lens
+  // https://marketplace.visualstudio.com/items?itemName=usernamehw.errorlens
+  "errorLens.codeLensEnabled": true,
+  "errorLens.editorHoverPartsEnabled": {
+    "buttonsEnabled": true,
+    "messageEnabled": true,
+    "sourceCodeEnabled": true
+  },
+  "errorLens.excludeByMessage": [
+    "Unexpected value 'typed'",
+    "Unexpected value 'models'",
+    "Context access might be invalid: issue"
+  ],
+  "errorLens.excludeBySource": [
+    "yaml-schema: https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json(1)"
+  ],
+  "errorLens.gutterEmoji": {
+    "error": "🚨",
+    "hint": "🎓",
+    "info": "ℹ️",
+    "warning": "⚠️"
+  },
+  "errorLens.gutterIconsEnabled": true,
+  "errorLens.gutterIconSet": "emoji",
+  "errorLens.messageTemplate": "$source: $message ($code)",
+  "errorLens.searchForProblemQuery": "https://www.google.com/search?q=$message",
+  "errorLens.statusBarColorsEnabled": true,
+  "errorLens.statusBarCommand": "goToLine",
+  "errorLens.statusBarIconsAtZero": "hide",
+  "errorLens.statusBarIconsEnabled": true,
+  "errorLens.statusBarIconsUseBackground": false,
+  "errorLens.statusBarMessageEnabled": false,
+  // [Comments]
+  // Better Comments
+  // Highlight TODO, FIXME, NOTE, etc.
+  // https://marketplace.visualstudio.com/items?itemName=aaron-bond.better-comments
+  "better-comments.highlightPlainText": true,
+  // [Test]
+  // Test Explorer UI
+  // https://marketplace.visualstudio.com/items?itemName=hbenl.vscode-test-explorer
+  "testing.coverageToolbarEnabled": true,
+  // [Coverage]
+  // Coverage Gutters
+  // https://marketplace.visualstudio.com/items?itemName=ryanluker.vscode-coverage-gutters
+  "coverage-gutters.showLineCoverage": true,
+  "coverage-gutters.showRulerCoverage": true,
+  // [env]
+  // Dotenv Official +Vault
+  // https://marketplace.visualstudio.com/items?itemName=dotenv.dotenv-vscode
+  "dotenv.enableAutocloaking": false,
+  // [Intellisense]
+  // Path Intellisense
+  // https://marketplace.visualstudio.com/items?itemName=christian-kohler.path-intellisense
+  "path-intellisense.autoSlashAfterDirectory": true,
+  "path-intellisense.autoTriggerNextSuggestion": true,
+  "path-intellisense.extensionOnImport": true,
+  // [Make]
+  // Makefile Tools
+  // https://marketplace.visualstudio.com/items?itemName=ms-vscode.makefile-tools
+  "makefile.configureOnOpen": true,
+  // [Redhat]
+  // Red Hat Extensions
+  "redhat.telemetry.enabled": false,
+  // [Natural Language]
+  // テキスト校正くん
+  // https://marketplace.visualstudio.com/items?itemName=ICS.japanese-proofreading
+  "japanese-proofreading.textlint.かっこ類と隣接する文字の間のスペースの有無": false,
+  "japanese-proofreading.textlint.技術用語": false,
+  // [golang]
+  // golang
+  // https://marketplace.visualstudio.com/items?itemName=golang.Go
+  "go.useLanguageServer": true,
+  "gopls": {
+    "formatting.gofumpt": true
+  }
+}

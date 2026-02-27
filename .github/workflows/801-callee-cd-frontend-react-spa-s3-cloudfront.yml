@@ -1,0 +1,208 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Callee workflow for frontend CD. Builds and deploys frontend React SPA to S3, then invalidates CloudFront cache
+# ---
+# フロントエンドCDの呼び出し先ワークフロー。フロントエンドReact SPAアプリをビルドし、S3にデプロイしてからCloudFrontをinvalidateする
+
+name: 801-callee-cd-frontend-react-spa-s3-cloudfront
+
+run-name: callee-cd-frontend-react-spa-s3-cloudfront
+
+on:
+  workflow_call:
+    inputs:
+      AWS_ACCOUNT_ID:
+        description: AWS Account ID to use for the workflow
+        required: true
+        type: string
+      ENVIRONMENT:
+        description: Target environment/stage for the workflow (e.g., dev, stg, prod)
+        required: true
+        type: string
+      AWS_S3_BUCKET_FRONTEND:
+        description: S3 bucket name for frontend assets
+        required: true
+        type: string
+      AWS_CLOUDFRONT_DISTRIBUTION_ID:
+        description: CloudFront distribution ID for cache invalidation
+        required: true
+        type: string
+      WORK_DIR:
+        description: Working directory
+        required: false
+        type: string
+        default: "."
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  build-and-deploy:
+    name: build-and-deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        id: setup-path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        id: setup-tool-versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup pnpm
+        id: setup-pnpm
+        uses: ./.github/actions/setup/pnpm
+
+      - name: Setup node
+        id: setup-node
+        uses: ./.github/actions/setup/node
+
+      - name: Install dependencies
+        id: install-dependencies
+        working-directory: "${{ inputs.WORK_DIR }}"
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache static assets
+        id: cache-static-assets
+        uses: actions/cache@v5.0.3
+        with:
+          path: ${{ inputs.WORK_DIR }}/dist
+          key: ${{ runner.os }}-frontend-dist-${{ github.sha }}
+
+      - name: Build
+        id: build
+        if: steps.cache-static-assets.outputs.cache-hit != 'true'
+        working-directory: "${{ inputs.WORK_DIR }}"
+        run: pnpm run build
+
+      - name: Configure AWS credentials
+        id: configure-aws-credentials
+        uses: aws-actions/configure-aws-credentials@v6.0.0
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: "arn:aws:iam::${{ inputs.AWS_ACCOUNT_ID }}:role/${{ vars.SYSTEM_NAME }}-${{ inputs.ENVIRONMENT }}-iam-role-github-actions"
+          role-session-name: "GitHubActions-${{ github.run_id }}"
+
+      - name: Deploy to S3
+        id: deploy-to-s3
+        env:
+          AWS_S3_BUCKET_FRONTEND: ${{ inputs.AWS_S3_BUCKET_FRONTEND }}
+        working-directory: "${{ inputs.WORK_DIR }}"
+        run: |
+          set -o pipefail
+
+          # Command execution
+          {
+            echo "Deploy hashed assets with immutable cache headers"
+            aws s3 sync ./dist/assets "s3://${AWS_S3_BUCKET_FRONTEND}/assets" \
+              --cache-control "public, max-age=31536000, immutable"
+            echo "Deploy remaining files with no-cache headers"
+            aws s3 sync ./dist "s3://${AWS_S3_BUCKET_FRONTEND}" \
+              --delete \
+              --cache-control "public, max-age=0, must-revalidate" \
+              --exclude "assets/*"
+          } 2>&1 | tee ./output.log
+
+          # Capture the exit code
+          EXIT_CODE="${PIPESTATUS[0]}"
+
+          # Capture the output
+          RESULTS="$(cat ./output.log)"
+
+          # If output is empty, set default message
+          if [[ -z "${RESULTS}" ]]; then
+            RESULTS="Success."
+          fi
+
+          # Set the output to the GitHub Actions output variable
+          {
+            echo "RESULTS<<EOF"
+            echo "${RESULTS}"
+            echo "EOF"
+          } >>"${GITHUB_OUTPUT}"
+
+          exit "${EXIT_CODE}"
+
+      - name: Invalidate CloudFront cache
+        id: invalidate-cloudfront-cache
+        env:
+          FRONTEND_CLOUDFRONT_DISTRIBUTION_ID: ${{ inputs.AWS_CLOUDFRONT_DISTRIBUTION_ID }}
+        working-directory: "${{ inputs.WORK_DIR }}"
+        run: |
+          set -o pipefail
+
+          # Command execution
+          {
+            INVALIDATION_ID=$(aws cloudfront create-invalidation \
+              --distribution-id "${FRONTEND_CLOUDFRONT_DISTRIBUTION_ID}" \
+              --paths "/*" \
+              --query "Invalidation.Id" \
+              --output text)
+            echo "CloudFront invalidation created: ${INVALIDATION_ID}"
+            echo "Waiting for CloudFront invalidation ${INVALIDATION_ID} to complete..."
+            aws cloudfront wait invalidation-completed \
+              --distribution-id "${FRONTEND_CLOUDFRONT_DISTRIBUTION_ID}" \
+              --id "${INVALIDATION_ID}"
+            echo "CloudFront invalidation completed"
+          } 2>&1 | tee ./output.log
+
+          # Capture the exit code
+          EXIT_CODE="${PIPESTATUS[0]}"
+
+          # Capture the output
+          RESULTS="$(cat ./output.log)"
+
+          # If output is empty, set default message
+          if [[ -z "${RESULTS}" ]]; then
+            RESULTS="Success."
+          fi
+
+          # Set the output to the GitHub Actions output variable
+          {
+            echo "RESULTS<<EOF"
+            echo "${RESULTS}"
+            echo "EOF"
+          } >>"${GITHUB_OUTPUT}"
+
+          exit "${EXIT_CODE}"
+
+      - name: Initialize GitHub Actions Job Summary
+        if: ${{ always() }}
+        uses: ./.github/actions/job-summary/init
+
+      - name: Add Job Summary for S3 sync
+        if: ${{ always() }}
+        uses: ./.github/actions/job-summary/append
+        with:
+          HEADING: "S3 sync (${{ inputs.ENVIRONMENT }})"
+          OUTPUT: ${{ steps.deploy-to-s3.outputs.results }}
+          COLLAPSE: "true"
+
+      - name: Add Job Summary for CloudFront invalidation
+        if: ${{ always() }}
+        uses: ./.github/actions/job-summary/append
+        with:
+          HEADING: "CloudFront invalidation (${{ inputs.ENVIRONMENT }})"
+          OUTPUT: ${{ steps.invalidate-cloudfront-cache.outputs.results }}
+          COLLAPSE: "true"
+
+      - name: Add Job Summary badge to the PR
+        if: ${{ always() && github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_OWNER: ${{ github.repository_owner }}
+          GITHUB_REPO_NAME: ${{ github.event.repository.name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash ./scripts/bash/github/workflows/pr_body_add_job_summary_badge.sh

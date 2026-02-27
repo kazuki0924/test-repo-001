@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/slackapi/manifest-schema/refs/heads/main/schemas/manifest.schema.2.0.0.json
+
+# How to apply this manifest:
+#
+# Prerequisites:
+#   - The Slack CLI (`slack`) is already installed in the devcontainer.
+#     See: .devcontainer/common/Dockerfile (misc section)
+#
+# Steps:
+#   1. Authenticate the Slack CLI with your workspace:
+#        slack login
+#
+#   2. Create a new Slack app from this manifest:
+#        slack manifest create --file infra/slack/manifest.yml
+#      This will output an app ID (e.g., A0XXXXXXXXX).
+#
+#   3. To update an existing app's manifest:
+#        slack manifest update --app <APP_ID> --file infra/slack/manifest.yml
+#
+#   4. To validate the manifest without applying:
+#        slack manifest validate --file infra/slack/manifest.yml
+#
+#   5. After creating the app, install it to your workspace via the Slack App settings page
+#      or by running:
+#        slack install --app <APP_ID>
+#
+# Makefile targets:
+#   make slack/create   - Create a new Slack app from this manifest
+#   make slack/update   - Update an existing Slack app (requires SLACK_APP_ID)
+#   make slack/validate - Validate this manifest
+
+_metadata:
+  major_version: 2
+  minor_version: 0
+display_information:
+  name: project-a
+  description: Internal Developer Platform
+  background_color: "#000000"
+features:
+  app_home:
+    home_tab_enabled: true
+    messages_tab_enabled: false
+    messages_tab_read_only_enabled: true
+  bot_user:
+    display_name: project-a
+    always_online: false
+oauth_config:
+  scopes:
+    user:
+      - channels:history
+      - channels:read
+      - channels:write
+      - channels:write.invites
+      - channels:write.topic
+      - chat:write
+      - groups:history
+      - groups:read
+      - groups:write
+      - groups:write.invites
+      - groups:write.topic
+      - im:history
+      - im:read
+      - im:write
+      - im:write.topic
+      - links.embed:write
+      - links:read
+      - links:write
+      - mpim:history
+      - mpim:read
+      - mpim:write
+      - mpim:write.topic
+      - reminders:read
+      - reminders:write
+      - search:read
+      - usergroups:read
+      - usergroups:write
+      - bookmarks:read
+      - bookmarks:write
+      - pins:read
+      - pins:write
+    bot:
+      - canvases:read
+      - canvases:write
+      - channels:history
+      - channels:join
+      - channels:manage
+      - channels:read
+      - channels:write.invites
+      - channels:write.topic
+      - chat:write
+      - chat:write.customize
+      - chat:write.public
+      - commands
+      - groups:history
+      - groups:read
+      - groups:write
+      - groups:write.invites
+      - groups:write.topic
+      - im:history
+      - im:read
+      - im:write
+      - im:write.topic
+      - links.embed:write
+      - links:read
+      - links:write
+      - metadata.message:read
+      - mpim:history
+      - mpim:read
+      - mpim:write
+      - mpim:write.topic
+      - reminders:write
+      - bookmarks:read
+      - bookmarks:write
+      - pins:read
+      - pins:write
+      - reminders:read
+      - usergroups:read
+      - usergroups:write
+settings:
+  org_deploy_enabled: true
+  socket_mode_enabled: false
+  token_rotation_enabled: false

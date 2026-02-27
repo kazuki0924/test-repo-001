@@ -1,0 +1,14 @@
+query Organization($login: String!, $endCursor: String) {
+  organization(login: $login) {
+    issueTypes(first: 20, after: $endCursor) {
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+      nodes {
+        id
+        name
+      }
+    }
+  }
+}

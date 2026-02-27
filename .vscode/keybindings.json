@@ -1,0 +1,70 @@
+[
+  // keybindings sensible defaults
+  //
+  // This file is not applied automatically.
+  // Manually copy and paste these to your keybindings.json for use.
+  //
+  // GitHub Copilot with VSCodeVim
+  // - refs:
+  //   - https://code.visualstudio.com/docs/copilot/ai-powered-suggestions#_navigate-and-accept-edit-suggestions
+  //   - https://github.com/VSCodeVim/Vim/issues/9459#issuecomment-2648156285
+  //   - https://github.com/VSCodeVim/Vim/issues/9459#issuecomment-2675529802
+  {
+    "key": "escape",
+    "command": "-extension.vim_escape",
+    "when": "editorTextFocus && vim.active && !inDebugRepl"
+  },
+  {
+    "key": "escape",
+    "command": "extension.vim_escape",
+    "when": "editorTextFocus && vim.active && !inDebugRepl && !testing.isPeekVisible && !testing.isInPeek && (vim.mode == 'Insert' || !notebookEditorFocused) && !inlineEditIsVisible && !suggestWidgetVisible && !findWidgetVisible && !dirtyDiffVisible"
+  },
+  {
+    "key": "escape",
+    "command": "runCommands",
+    "when": "vim.mode == 'Insert' && inlineEditIsVisible",
+    "args": {
+      "commands": ["editor.action.inlineSuggest.hide", "extension.vim_escape"]
+    }
+  },
+  {
+    "key": "escape",
+    "command": "runCommands",
+    "when": "vim.mode == 'Insert' && suggestWidgetVisible",
+    "args": {
+      "commands": ["hideSuggestWidget", "extension.vim_escape"]
+    }
+  },
+  {
+    "key": "escape",
+    "command": "-hideSuggestWidget",
+    "when": "suggestWidgetVisible && textInputFocus"
+  },
+  {
+    "key": "escape",
+    "command": "hideSuggestWidget",
+    "when": "suggestWidgetVisible && textInputFocus && !vim.active"
+  },
+  {
+    "key": "tab",
+    "command": "-extension.vim_tab"
+  },
+  {
+    // macOS: Remove Markdown All in One's cmd+i in favor of GitHub Copilot Inline Chat
+    "key": "cmd+i",
+    "command": "-markdown.extension.editing.toggleItalic",
+    "when": "editorTextFocus && !editorReadonly && editorLangId =~ /^markdown$|^rmd$|^quarto$/"
+  },
+  {
+    // macOS: Remove Markdown All in One's cmd+i shortcut(default: GitHub Copilot Inline Chat)
+    "key": "cmd+i",
+    "command": "-markdown.extension.editing.toggleItalic",
+    "when": "editorTextFocus && !editorReadonly && editorLangId =~ /^markdown$|^rmd$|^quarto$/"
+  },
+  // macOS: Remove Markdown cmd+shift+v shortcut
+  {
+    "key": "shift+cmd+v",
+    "command": "-markdown.showPreview",
+    "when": "!notebookEditorFocused && editorLangId == 'markdown'"
+  }
+]

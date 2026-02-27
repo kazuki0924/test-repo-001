@@ -1,0 +1,24 @@
+# rootディレクトリ配下ファイル
+root:
+  - changed-files:
+      - any-glob-to-any-file: "*"
+
+# markdownファイル
+docs:
+  - changed-files:
+      - any-glob-to-any-file: "**/*.md"
+
+# adrディレクトリ配下ファイル
+adr:
+  - changed-files:
+      - any-glob-to-any-file: "docs/adr/**"
+
+# nfrディレクトリ配下ファイル
+nfr:
+  - changed-files:
+      - any-glob-to-any-file: "docs/nfr/**"
+
+# standardsディレクトリ配下ファイル
+standards:
+  - changed-files:
+      - any-glob-to-any-file: "docs/standards/**"

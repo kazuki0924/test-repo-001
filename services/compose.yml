@@ -1,0 +1,42 @@
+services:
+  backend:
+    build:
+      context: ./example-backend-golang-api
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "--quiet", "http://localhost:8080/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  frontend:
+    build:
+      context: ./example-frontend-react-spa
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  playwright:
+    build:
+      context: ../tests/e2e
+      dockerfile: Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+    environment:
+      BASE_URL: http://frontend:80
+    volumes:
+      - test-results:/app/test-results
+      - playwright-report:/app/playwright-report
+
+volumes:
+  test-results:
+  playwright-report:

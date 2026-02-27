@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-action.json
+
+# refs:
+# - composite actions:
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/creating-a-composite-action
+
+name: job-summary-append
+
+description: |
+  Append to GitHub Actions Job Summary
+  ---
+  ジョブサマリーの追加を行う
+
+inputs:
+  HEADING:
+    description: Heading to add to the job summary
+    required: true
+  OUTPUT:
+    description: Output to add to the job summary
+    required: true
+  COLLAPSE:
+    description: Whether to collapse the output section
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Append to GitHub Actions Job Summary
+      if: ${{ inputs.COLLAPSE != 'true' }}
+      shell: bash
+      env:
+        GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
+        WORKFLOW_NAME: ${{ github.workflow }}
+        HEADING: ${{ inputs.HEADING }}
+        OUTPUT: ${{ inputs.OUTPUT }}
+      run: |
+        tee << EOF >> "${GITHUB_STEP_SUMMARY}"
+        ## ${HEADING}
+
+        \`\`\`text
+        ${OUTPUT}
+        \`\`\`
+
+        EOF
+
+    - name: Append to GitHub Actions Job Summary collapsed
+      if: ${{ inputs.COLLAPSE == 'true' }}
+      shell: bash
+      env:
+        GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
+        WORKFLOW_NAME: ${{ github.workflow }}
+        HEADING: ${{ inputs.HEADING }}
+        OUTPUT: ${{ inputs.OUTPUT }}
+      run: |
+        tee << EOF >> "${GITHUB_STEP_SUMMARY}"
+          ## ${HEADING}
+
+          <details>
+
+          <summary>Click to expand</summary>
+
+          \`\`\`text
+          ${OUTPUT}
+          \`\`\`
+
+          </details>
+
+        EOF

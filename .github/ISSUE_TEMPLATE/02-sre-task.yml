@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-issue-forms.json
+
+# refs:
+#  - Docs:
+#    - GitHub: Syntax for issue forms
+#      - https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms
+#    - GitHub: Syntax for GitHub's form schema
+#      - https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema
+
+#    - GitHub: Basic writing and formatting syntax: Alerts
+#      - https://docs.github.com/ja/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts
+#  - 参考にしたIssue Templates:
+#    - opentofu issue templates:
+#      - https://github.com/opentofu/opentofu/blob/main/.github/ISSUE_TEMPLATE/feature_request.yml
+
+name: Stream-Aligned TeamのSREとしてのタスク
+
+title: "<Stream-Aligned Team名>: <作業内容>"
+
+description: Stream-Aligned TeamのSREとしての作業チケット用のIssueテンプレート
+
+labels:
+  - stream-aligned-team
+
+projects:
+  - idp
+
+assignees:
+  - showmurai
+
+type: Task
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issueタイトル例:
+
+        - `project: dev4環境の作成`
+        - `開発全体: GitHub Copilot Enterpriseへの移行`
+
+  - type: markdown
+    attributes:
+      value: |
+        #### はじめに
+
+        Stream-Aligned TeamのSREとしての作業チケット用のIssueテンプレート
+
+        #### はじめに
+
+        - titleは`<チーム名>: <作業内容>`に変更してください
+        - 開発全体の場合は`開発全体`としてください
+        - SRE Taskチケットとは: Stream-Aligned TeamのSREが行うタスク
+          - e.g. IDPの最新IaCテンプレートの適応、IaC改修の一時対応、など
+        - SRE Taskチケットの対象ではないもの:
+          - `project-a`repositoryに新しく変更を加える作業：`IDP Icebox`、`IDP Feature`、`IDP Docs`Issueテンプレートを使用してください
+
+  - type: textarea
+    id: task
+    attributes:
+      label: 概要
+      description: Stream-Aligned TeamのSREとしての作業内容を記載してください
+      placeholder: Stream-Aligned TeamのSREとしての作業内容を記載してください
+      value: |
+        <!-- この作業の概要を記載してください -->
+
+        ### 目的
+
+        <!-- この作業の目的を記載してください -->
+
+        ### タスク一覧
+
+        <!-- 考えられるタスクがある場合は記載してください -->
+
+        - [ ] TODO-1
+    validations:
+      required: true
+
+  - type: textarea
+    id: alerts
+    attributes:
+      label: Alerts
+      description: アラートの表示(必要に応じて追記してください)
+      placeholder: アラートの表示(必要に応じて追記してください)
+      value: |
+        > [!TIP]
+        > `期日(Due Date)`、`緊急度(Urgency Level)`、`要求レベル(Requirements Level)`はIssue画面右側のProjectsフィールドで設定が可能です
+        <!-- その他、TIPに追記することがある場合はここに記載してください -->
+
+        <!-- 以下のアラート群は記載例です。使う場合はコメントインしてください。
+        > [!NOTE]
+        > 留意点など
+
+        > [!IMPORTANT]
+        > 要確認事項など
+
+        > [!WARNING]
+        > 注意事項など
+
+        > [!CAUTION]
+        > 絶対にやってはいけないことなど
+        -->
+    validations:
+      required: false
+
+  - type: input
+    id: slack-message
+    attributes:
+      label: (任意) Slackメッセージ
+      description: 必要であればSlackメッセージのURLを記載してください
+      placeholder: https://project.slack.com/archives/C031U1PJ6A3
+
+  - type: textarea
+    id: refs
+    attributes:
+      label: refs
+      description: 参考リソース(URL、既存ドキュメント、コードなど)があれば記載してください
+      placeholder: 参考リソース(URL、既存ドキュメント、コードなど)があれば記載してください
+      value: |
+        - [example1](https://example.com)

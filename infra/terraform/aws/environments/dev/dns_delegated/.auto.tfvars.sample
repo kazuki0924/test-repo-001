@@ -1,0 +1,10 @@
+subdomain = {
+  # (Required) The parent domain name managed by the dns_root module in the platform account.
+  # platformアカウントのdns_root moduleで管理される親ドメイン名。
+  parent_domain_name = "example.com"
+
+  # (Optional) The subdomain prefix to create (e.g., "dev" for dev.example.com).
+  # 作成するサブドメインのプレフィックス。
+  # 未指定の場合、var.common.env(terragruntのlocal.envから自動導出される環境名)が使用される。
+  # subdomain_prefix = "dev"
+}

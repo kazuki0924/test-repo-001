@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-action.json
+
+# refs:
+# - composite actions:
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/creating-a-composite-action
+
+name: setup-terragrunt
+
+description: |
+  Setup terraform/terragrunt
+  ---
+  terraform/terragruntのセットアップを行う
+
+runs:
+  using: composite
+  steps:
+    - name: Cache Terraform
+      id: cache-terraform
+      uses: actions/cache@v5.0.3
+      with:
+        path: ~/.local/bin/terraform
+        key: ${{ runner.os }}-terraform-${{ env.TERRAFORM_VERSION }}
+
+    - name: Install Terraform
+      shell: bash
+      if: steps.cache-terraform.outputs.cache-hit != 'true'
+      env:
+        TERRAFORM_VERSION: ${{ env.TERRAFORM_VERSION }}
+      run: |
+        BINARY_NAME="terraform"
+        TARGETARCH="$(dpkg --print-architecture)"
+        RELEASE_FILE_NAME_WO_EXTENSION="${BINARY_NAME}_${TERRAFORM_VERSION}_linux_${TARGETARCH}"
+        RELEASE_FILE_NAME="${RELEASE_FILE_NAME_WO_EXTENSION}.zip"
+        wget --progress=dot:giga "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/${RELEASE_FILE_NAME}"
+        unzip "${RELEASE_FILE_NAME}"
+        install -v -m 0755 "${BINARY_NAME}" ~/.local/bin
+
+    - name: Cache Terragrunt
+      id: cache-terragrunt
+      uses: actions/cache@v5.0.3
+      with:
+        path: ~/.local/bin/terragrunt
+        key: ${{ runner.os }}-terragrunt-${{ env.TERRAGRUNT_VERSION }}
+
+    - name: Install Terragrunt
+      shell: bash
+      if: steps.cache-terragrunt.outputs.cache-hit != 'true'
+      env:
+        TERRAGRUNT_VERSION: ${{ env.TERRAGRUNT_VERSION }}
+      run: |
+        BINARY_NAME="terragrunt"
+        REPOSITORY_NAME="gruntwork-io/terragrunt"
+        TAG_NAME="v${TERRAGRUNT_VERSION}"
+        TARGETARCH="$(dpkg --print-architecture)"
+        RELEASE_FILE_NAME="${BINARY_NAME}_linux_${TARGETARCH}"
+        wget --progress=dot:giga "https://github.com/${REPOSITORY_NAME}/releases/download/${TAG_NAME}/${RELEASE_FILE_NAME}"
+        mv -v "${RELEASE_FILE_NAME}" "${BINARY_NAME}"
+        install -v -m 0755 "${BINARY_NAME}" ~/.local/bin

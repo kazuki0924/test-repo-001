@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-action.json
+
+# refs:
+# - composite actions:
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/creating-a-composite-action
+
+name: setup-node
+
+description: |
+  Setup node
+  ---
+  nodeのセットアップを行う
+
+inputs:
+  registry-url:
+    description: "Optional registry URL for scoped packages (e.g., https://npm.pkg.github.com)"
+    required: false
+    default: ""
+  scope:
+    description: "Optional scope for the registry (e.g., @my-org)"
+    required: false
+    default: ""
+  cache-dependency-path:
+    description: "Path to pnpm-lock.yaml for cache key"
+    required: false
+    default: "**/pnpm-lock.yaml"
+
+runs:
+  using: composite
+  steps:
+    - name: Setup node
+      uses: actions/setup-node@v6.2.0
+      with:
+        node-version: "${{ env.NODE_VERSION }}"
+        cache: pnpm
+        cache-dependency-path: "${{ inputs.cache-dependency-path }}"
+        registry-url: "${{ inputs.registry-url }}"
+        scope: "${{ inputs.scope }}"

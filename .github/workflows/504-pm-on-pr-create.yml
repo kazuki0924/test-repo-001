@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Automation for when a PR is created
+# ---
+# PR作成をトリガーに実行されるワークフロー
+
+name: 504-pm-on-pr-create
+
+run-name: pm-on-pr-create
+
+on:
+  pull_request:
+    types:
+      - opened
+
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  pr-created:
+    name: pr-created
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Don't run if the event is an automated branch
+    if: ${{ !startsWith(github.head_ref, 'dependabot/') && !startsWith(github.head_ref, 'release-please') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      # ブランチ命名規則のバリデーション
+      - name: Validate branch name
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+        run: bash scripts/bash/github/actions/validate_branch_name.sh
+
+      # PRのタイトルをブランチ名に基づいて上書き (PRタイトルが "Update me" の場合のみ)
+      - name: Update PR title
+        if: github.event.pull_request.title == 'Update me'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BRANCH_NAME: ${{ github.head_ref }}
+        run: bash scripts/bash/github/workflows/pr_change_title_using_branch_name.sh
+
+      # PRのassigneeを自動で設定
+      - name: Auto-assign assignees
+        uses: kentaro-m/auto-assign-action@v2.0.1
+        with:
+          configuration-path: .github/auto-assign.yml

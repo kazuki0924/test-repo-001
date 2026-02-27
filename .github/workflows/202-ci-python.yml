@@ -1,0 +1,178 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# CI checks for python code
+# ---
+# pythonコードのCIチェック
+
+name: 202-ci-python
+
+run-name: ci-python
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - stg
+      - prod
+    paths:
+      - "**/*.py"
+      - "**/*.pyi"
+      - "**/pyproject.toml"
+      - "ruff.toml"
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+env:
+  # * NOTE: These are for suppressing warnings in the editor (They are overridden in the "Source tool versions" step):
+  PYTHON_VERSION: noop
+  RUFF_VERSION: noop
+  MYPY_VERSION: noop
+  PYTEST_VERSION: noop
+
+jobs:
+  ruff-check:
+    name: ruff-check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup python
+        uses: ./.github/actions/setup/python
+
+      - name: Setup ruff
+        uses: ./.github/actions/setup/ruff
+
+      - name: Run ruff check
+        run: |
+          ruff check .
+
+  ruff-format:
+    name: ruff-format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup python
+        uses: ./.github/actions/setup/python
+
+      - name: Setup ruff
+        uses: ./.github/actions/setup/ruff
+
+      - name: Run ruff format
+        run: |
+          ruff format --check --diff .
+
+  mypy:
+    name: mypy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup python
+        uses: ./.github/actions/setup/python
+
+      - name: Cache mypy
+        id: cache-mypy
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.local/bin/mypy
+          key: ${{ runner.os }}-mypy-${{ env.MYPY_VERSION }}
+
+      - name: Install mypy
+        if: steps.cache-mypy.outputs.cache-hit != 'true'
+        env:
+          MYPY_VERSION: ${{ env.MYPY_VERSION }}
+        run: |
+          pip install "mypy==${MYPY_VERSION}"
+          install -v -m 0755 "$(which mypy)" ~/.local/bin
+
+      - name: Cache mypy analysis
+        uses: actions/cache@v5.0.3
+        with:
+          path: .mypy_cache
+          key: ${{ runner.os }}-mypy-cache-${{ github.ref_name }}
+          restore-keys: |
+            ${{ runner.os }}-mypy-cache-
+
+      - name: Run mypy
+        run: |
+          mypy .
+
+  pytest:
+    name: pytest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup python
+        uses: ./.github/actions/setup/python
+
+      - name: Cache pip packages
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements*.txt', '**/pyproject.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install pytest
+        env:
+          PYTEST_VERSION: ${{ env.PYTEST_VERSION }}
+        run: |
+          pip install "pytest==${PYTEST_VERSION}"
+
+      - name: Run pytest
+        run: |
+          pytest --tb=short .

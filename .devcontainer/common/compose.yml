@@ -1,0 +1,234 @@
+# eslint-disable yml/key-name-casing
+# update with scripts/bash/devcontainer/update_compose_build_args.sh
+# refs: https://docs.docker.com/reference/compose-file/version-and-name/
+name: "${GH_REPO_NAME}-devcontainers"
+x-defaults:
+  services:
+    build:
+      args:
+        tool-versions: &services-build-args-tool-versions
+          ACTIONLINT_VERSION: "${ACTIONLINT_VERSION}"
+          ACTIONS_AMAZON_ECR_LOGIN_VERSION: "${ACTIONS_AMAZON_ECR_LOGIN_VERSION}"
+          ACTIONS_CACHE_VERSION: "${ACTIONS_CACHE_VERSION}"
+          ACTIONS_CONFIGURE_AWS_CREDENTIALS_VERSION: "${ACTIONS_CONFIGURE_AWS_CREDENTIALS_VERSION}"
+          ACTIONS_CREATE_GITHUB_APP_TOKEN: "${ACTIONS_CREATE_GITHUB_APP_TOKEN}"
+          ACTIONS_DOCKER_BUILD_PUSH_VERSION: "${ACTIONS_DOCKER_BUILD_PUSH_VERSION}"
+          ACTIONS_DOCKER_METADATA_VERSION: "${ACTIONS_DOCKER_METADATA_VERSION}"
+          ACTIONS_DOCKER_SETUP_BUILDX_VERSION: "${ACTIONS_DOCKER_SETUP_BUILDX_VERSION}"
+          ACTIONS_RELEASE_PLEASE: "${ACTIONS_RELEASE_PLEASE}"
+          ACTIONS_SETUP_NODE_VERSION: "${ACTIONS_SETUP_NODE_VERSION}"
+          ACTIONS_SETUP_PNPM_VERSION: "${ACTIONS_SETUP_PNPM_VERSION}"
+          ACTIONS_SETUP_PYTHON_VERSION: "${ACTIONS_SETUP_PYTHON_VERSION}"
+          ACTION_VALIDATOR_VERSION: "${ACTION_VALIDATOR_VERSION}"
+          ACT_VERSION: "${ACT_VERSION}"
+          ALEX_VERSION: "${ALEX_VERSION}"
+          ANSIBLE_CORE_VERSION: "${ANSIBLE_CORE_VERSION}"
+          ANSIBLE_LINT_VERSION: "${ANSIBLE_LINT_VERSION}"
+          ANSIBLE_VERSION: "${ANSIBLE_VERSION}"
+          ARGCOMPLETE_VERSION: "${ARGCOMPLETE_VERSION}"
+          ARGOCD_CLI_VERSION: "${ARGOCD_CLI_VERSION}"
+          AWS_CLI_VERSION: "${AWS_CLI_VERSION}"
+          BASH_INSTALL_VERSION: "${BASH_INSTALL_VERSION}"
+          BATS_ASSERT_VERSION: "${BATS_ASSERT_VERSION}"
+          BATS_FILE_VERSION: "${BATS_FILE_VERSION}"
+          BATS_MOCK_VERSION: "${BATS_MOCK_VERSION}"
+          BATS_SUPPORT_VERSION: "${BATS_SUPPORT_VERSION}"
+          BATS_VERSION: "${BATS_VERSION}"
+          BIOME_VERSION: "${BIOME_VERSION}"
+          CHECKMAKE_VERSION: "${CHECKMAKE_VERSION}"
+          CLAUDE_CODE_VERSION: "${CLAUDE_CODE_VERSION}"
+          GOFUMPT_VERSION: "${GOFUMPT_VERSION}"
+          GOLANGCI_LINT_VERSION: "${GOLANGCI_LINT_VERSION}"
+          GOVULNCHECK_VERSION: "${GOVULNCHECK_VERSION}"
+          CHECK_JSONSCHEMA_VERSION: "${CHECK_JSONSCHEMA_VERSION}"
+          COMMITLINT_CONFIG_CONVENTIONAL_VERSION: "${COMMITLINT_CONFIG_CONVENTIONAL_VERSION}"
+          COMMITLINT_VERSION: "${COMMITLINT_VERSION}"
+          CONFTEST_VERSION: "${CONFTEST_VERSION}"
+          CONTAINERD_VERSION: "${CONTAINERD_VERSION}"
+          COSIGN_VERSION: "${COSIGN_VERSION}"
+          CSPELL_VERSION: "${CSPELL_VERSION}"
+          DEVCONTAINERS_CLI_VERSION: "${DEVCONTAINERS_CLI_VERSION}"
+          DIRENV_VERSION: "${DIRENV_VERSION}"
+          DOCKER_BUILDX_VERSION: "${DOCKER_BUILDX_VERSION}"
+          DOCKER_CLI_VERSION: "${DOCKER_CLI_VERSION}"
+          DOCKER_COMPOSE_VERSION: "${DOCKER_COMPOSE_VERSION}"
+          DOTENV_LINTER_VERSION: "${DOTENV_LINTER_VERSION}"
+          ECSPRESSO_VERSION: "${ECSPRESSO_VERSION}"
+          EDITORCONFIG_CHECKER_VERSION: "${EDITORCONFIG_CHECKER_VERSION}"
+          ESLINT_PLUGIN_YML_VERSION: "${ESLINT_PLUGIN_YML_VERSION}"
+          ESLINT_VERSION: "${ESLINT_VERSION}"
+          FD_VERSION: "${FD_VERSION}"
+          GH_VERSION: "${GH_VERSION}"
+          GIT_VERSION: "${GIT_VERSION}"
+          GO_JSONNET_VERSION: "${GO_JSONNET_VERSION}"
+          GO_VERSION: "${GO_VERSION}"
+          HADOLINT_VERSION: "${HADOLINT_VERSION}"
+          HCLEDIT_VERSION: "${HCLEDIT_VERSION}"
+          HCLFMT_VERSION: "${HCLFMT_VERSION}"
+          HELMFILE_VERSION: "${HELMFILE_VERSION}"
+          HELM_DIFF_VERSION: "${HELM_DIFF_VERSION}"
+          HELM_VERSION: "${HELM_VERSION}"
+          INFRACOST_VERSION: "${INFRACOST_VERSION}"
+          JQ_VERSION: "${JQ_VERSION}"
+          K0SCTL_VERSION: "${K0SCTL_VERSION}"
+          K0S_VERSION: "${K0S_VERSION}"
+          KCOV_VERSION: "${KCOV_VERSION}"
+          KICS_VERSION: "${KICS_VERSION}"
+          KUBECONFORM_VERSION: "${KUBECONFORM_VERSION}"
+          KUBERNETES_VERSION: "${KUBERNETES_VERSION}"
+          KUBESCAPE_VERSION: "${KUBESCAPE_VERSION}"
+          KUBE_LINTER_VERSION: "${KUBE_LINTER_VERSION}"
+          KUBE_SCORE_VERSION: "${KUBE_SCORE_VERSION}"
+          LS_LINT_VERSION: "${LS_LINT_VERSION}"
+          MAKE_VERSION: "${MAKE_VERSION}"
+          MARKDOWNLINT_CLI2_VERSION: "${MARKDOWNLINT_CLI2_VERSION}"
+          MINIKUBE_VERSION: "${MINIKUBE_VERSION}"
+          MOBY_VERSION: "${MOBY_VERSION}"
+          MYPY_VERSION: "${MYPY_VERSION}"
+          NODE_VERSION: "${NODE_VERSION}"
+          NPM_VERSION: "${NPM_VERSION}"
+          PANDOC_VERSION: "${PANDOC_VERSION}"
+          PARLIAMENT_VERSION: "${PARLIAMENT_VERSION}"
+          PIP_VERSION: "${PIP_VERSION}"
+          PLUTO_VERSION: "${PLUTO_VERSION}"
+          PNPM_VERSION: "${PNPM_VERSION}"
+          POLARIS_VERSION: "${POLARIS_VERSION}"
+          PRETTIER_PLUGIN_GO_TEMPLATE_VERSION: "${PRETTIER_PLUGIN_GO_TEMPLATE_VERSION}"
+          PRETTIER_VERSION: "${PRETTIER_VERSION}"
+          PRE_COMMIT_VERSION: "${PRE_COMMIT_VERSION}"
+          PROSELINT_VERSION: "${PROSELINT_VERSION}"
+          PYENV_INSTALL_VERSION: "${PYENV_INSTALL_VERSION}"
+          PYLINT_VERSION: "${PYLINT_VERSION}"
+          PYRIGHT_VERSION: "${PYRIGHT_VERSION}"
+          PYTEST_VERSION: "${PYTEST_VERSION}"
+          PYTHON_SETUP_TOOLS_VERSION: "${PYTHON_SETUP_TOOLS_VERSION}"
+          PYTHON_VERSION: "${PYTHON_VERSION}"
+          REVIEWDOG_VERSION: "${REVIEWDOG_VERSION}"
+          RIPGREP_VERSION: "${RIPGREP_VERSION}"
+          RUFF_VERSION: "${RUFF_VERSION}"
+          RUSTUP_VERSION: "${RUSTUP_VERSION}"
+          RUST_VERSION: "${RUST_VERSION}"
+          SD_VERSION: "${SD_VERSION}"
+          SHELLCHECK_VERSION: "${SHELLCHECK_VERSION}"
+          SHFMT_VERSION: "${SHFMT_VERSION}"
+          SLACK_CLI_VERSION: "${SLACK_CLI_VERSION}"
+          SLSA_VERIFIER_VERSION: "${SLSA_VERIFIER_VERSION}"
+          SOPS_VERSION: "${SOPS_VERSION}"
+          STARSHIP_VERSION: "${STARSHIP_VERSION}"
+          TAPLO_VERSION: "${TAPLO_VERSION}"
+          TERRAFORM_DOCS_VERSION: "${TERRAFORM_DOCS_VERSION}"
+          TERRAFORM_PROVIDER_ASSERT_VERSION: "${TERRAFORM_PROVIDER_ASSERT_VERSION}"
+          TERRAFORM_PROVIDER_AWS_VERSION: "${TERRAFORM_PROVIDER_AWS_VERSION}"
+          TERRAFORM_PROVIDER_EXTERNAL_VERSION: "${TERRAFORM_PROVIDER_EXTERNAL_VERSION}"
+          TERRAFORM_PROVIDER_GITHUB_VERSION: "${TERRAFORM_PROVIDER_GITHUB_VERSION}"
+          TERRAFORM_PROVIDER_LOCAL_VERSION: "${TERRAFORM_PROVIDER_LOCAL_VERSION}"
+          TERRAFORM_PROVIDER_NULL_VERSION: "${TERRAFORM_PROVIDER_NULL_VERSION}"
+          TERRAFORM_PROVIDER_RANDOM_VERSION: "${TERRAFORM_PROVIDER_RANDOM_VERSION}"
+          TERRAFORM_VERSION: "${TERRAFORM_VERSION}"
+          TERRAGRUNT_VERSION: "${TERRAGRUNT_VERSION}"
+          TEXTLINT_FILTER_RULE_COMMENTS_VERSION: "${TEXTLINT_FILTER_RULE_COMMENTS_VERSION}"
+          TEXTLINT_RULE_PRESET_BENGO4_VERSION: "${TEXTLINT_RULE_PRESET_BENGO4_VERSION}"
+          TEXTLINT_VERSION: "${TEXTLINT_VERSION}"
+          TFLINT_VERSION: "${TFLINT_VERSION}"
+          TF_SUMMARIZE_VERSION: "${TF_SUMMARIZE_VERSION}"
+          TRIVY_VERSION: "${TRIVY_VERSION}"
+          UV_VERSION: "${UV_VERSION}"
+          WHEEL_VERSION: "${WHEEL_VERSION}"
+          WRITE_GOOD_VERSION: "${WRITE_GOOD_VERSION}"
+          YQ_VERSION: "${YQ_VERSION}"
+          ZOXIDE_VERSION: "${ZOXIDE_VERSION}"
+    # refs: https://docs.docker.com/engine/storage/bind-mounts/
+    volumes: &services-volumes
+      # bind mount to host's files(for macOS, Linux, WSL2)
+      # !! this can make the container slow, so consider using named volumes instead when the project becomes larger
+      # [repository]
+      - "../..:${DEVCONTAINER_HOME}/${GH_REPO_NAME}"
+      # [.bashrc]
+      - ".bashrc:${DEVCONTAINER_HOME}/.bashrc"
+      # [aws]
+      - "~/.aws:${DEVCONTAINER_HOME}/.aws"
+      # [ssh]
+      - "~/.ssh:${DEVCONTAINER_HOME}/.ssh"
+      # [github]
+      - "~/.config/gh:${DEVCONTAINER_HOME}/.config/gh"
+      # [git]
+      - "~/.gitconfig:${DEVCONTAINER_HOME}/.gitconfig"
+      # [docker]
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      # [k8s]
+      - "~/.kube:${DEVCONTAINER_HOME}/.kube"
+      # [minikube]
+      - "~/.minikube:${DEVCONTAINER_HOME}/.minikube"
+      # [targeted named volumes]
+      - "bash-history:${DEVCONTAINER_HOME}/${GH_REPO_NAME}/bash-history"
+      - "node-modules:${DEVCONTAINER_HOME}/${GH_REPO_NAME}/node_modules"
+      - "pnpm-store:${DEVCONTAINER_HOME}/${GH_REPO_NAME}/.pnpm-store"
+      - "trivy:${DEVCONTAINER_HOME}/${GH_REPO_NAME}/.trivy"
+      - "terragrunt-provider-cache:${DEVCONTAINER_HOME}/${GH_REPO_NAME}/.terragrunt-provider-cache"
+      - "tflint-d:${DEVCONTAINER_HOME}/${GH_REPO_NAME}/.tflint.d"
+      - "uv-cache:${DEVCONTAINER_HOME}/${GH_REPO_NAME}/.uv-cache"
+    command: &services-command /bin/sh -c "sleep infinity"
+  volumes: &volumes
+    bash-history: {}
+    node-modules: {}
+    pnpm-store: {}
+    trivy: {}
+    terragrunt-provider-cache: {}
+    tflint-d: {}
+    uv-cache: {}
+# refs:
+# - https://docs.docker.com/reference/compose-file/services/
+# - https://docs.docker.com/reference/compose-file/build/
+# - https://docs.docker.com/reference/compose-file/networks/
+# - https://docs.docker.com/reference/compose-file/volumes/
+volumes: *volumes
+services:
+  devops-sensible:
+    container_name: "${GH_REPO_NAME}-devops-sensible"
+    user: "${DEVCONTAINER_USERNAME}"
+    image: devcontainer/devops-sensible:latest
+    build:
+      dockerfile: Dockerfile
+      context: ../common
+      tags:
+        - devcontainer/devops-sensible:latest
+      args:
+        <<: *services-build-args-tool-versions
+        DEVCONTAINER_HOME: "${DEVCONTAINER_HOME}"
+        GH_REPO_NAME: "${GH_REPO_NAME}"
+    volumes: *services-volumes
+    env_file:
+      - .env
+    privileged: true
+    tty: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo ok'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    command: *services-command
+  devops-slim:
+    container_name: "${GH_REPO_NAME}-devops-slim"
+    user: "${DEVCONTAINER_USERNAME}"
+    image: devcontainer/devops-slim:latest
+    build:
+      dockerfile: Dockerfile
+      context: ../devops-slim
+      tags:
+        - devcontainer/devops-slim:latest
+      args:
+        DEVCONTAINER_HOME: "${DEVCONTAINER_HOME}"
+        GH_REPO_NAME: "${GH_REPO_NAME}"
+    volumes: *services-volumes
+    env_file:
+      - .env
+    privileged: true
+    tty: true
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo ok'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    command: *services-command

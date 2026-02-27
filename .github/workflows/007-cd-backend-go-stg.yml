@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Caller workflow for backend CD. Detailed steps are in the callee workflow.
+# ---
+# バックエンドCDの呼び出し元ワークフロー。詳細は呼び出し先のワークフローを参照
+
+name: 007-cd-backend-go-stg
+
+run-name: cd-backend-go-stg
+
+on:
+  pull_request:
+    branches:
+      - stg
+    types:
+      - closed
+
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  cd-backend:
+    name: cd-backend
+    # PRがマージされたとき、またはworkflow_dispatchで手動トリガーされたときに実行
+    if: ${{ github.event.pull_request.merged == true || github.event_name == 'workflow_dispatch' }}
+    uses: ./.github/workflows/802-callee-cd-backend-go-ecs.yml
+    with:
+      AWS_ACCOUNT_ID: "${{ vars[format('AWS_ACCOUNT_ID_{0}', github.base_ref || github.ref_name)] }}"
+      ENVIRONMENT: ${{ github.base_ref || github.ref_name }}
+      IMAGE_TAG: ${{ github.sha }} # 非本番環境はgit commit SHAをイメージタグとして使用

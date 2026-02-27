@@ -1,0 +1,48 @@
+[
+  {
+    "data": {
+      "node": {
+        "project": {
+          "fields": {
+            "nodes": [
+              {
+                "id": "PVTSSF_lADOBNoyCc4A2cvEzgrwRlc",
+                "name": "Status",
+                "options": [
+                  {
+                    "id": "325ea38b",
+                    "name": "Icebox"
+                  },
+                  {
+                    "id": "f75ad846",
+                    "name": "Todo"
+                  },
+                  {
+                    "id": "47fc9ee4",
+                    "name": "In Progress"
+                  },
+                  {
+                    "id": "2841adc6",
+                    "name": "In Review"
+                  },
+                  {
+                    "id": "98236657",
+                    "name": "Done"
+                  },
+                  {
+                    "id": "b90aa420",
+                    "name": "Freezer"
+                  },
+                  {
+                    "id": "a65cb731",
+                    "name": "Hoge"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,76 @@
+iam_password_policy = {
+  # minimum_password_length      = 14
+  # require_lowercase_characters = true
+  # require_uppercase_characters = true
+  # require_numbers              = true
+  # require_symbols              = true
+  # allow_users_to_change_password = true
+  # max_password_age             = 90
+  # password_reuse_prevention    = 24
+  # hard_expiry                  = false
+}
+
+iam_mfa = {
+  # name_short                       = "mfa-enforced"
+  # use_name_short_for_resource_name = false
+}
+
+cloudtrail = {
+  # name_short            = "main"
+  # is_multi_region_trail = true
+  # s3_bucket = {
+  #   name_short    = "cloudtrail"
+  #   force_destroy = {
+  #     non-prod = true
+  #     prod     = false
+  #   }
+  # }
+}
+
+config = {
+  # recorder_name                = "default"
+  # all_supported                = true
+  # include_global_resource_types = true
+  # s3_bucket = {
+  #   name_short    = "config"
+  #   force_destroy = {
+  #     non-prod = true
+  #     prod     = false
+  #   }
+  # }
+}
+
+guardduty = {
+  # enable                       = true
+  # finding_publishing_frequency = "FIFTEEN_MINUTES"
+  # sns_topic = {
+  #   name_short                   = "guardduty-findings"
+  #   notification_email_addresses = ["your-email@example.com"]
+  # }
+}
+
+billing = {
+  # budget = {
+  #   name_short   = "monthly"
+  #   limit_amount = "100"
+  #   limit_unit   = "USD"
+  #   time_unit    = "MONTHLY"
+  #   notifications = [
+  #     {
+  #       threshold                  = 80
+  #       notification_type          = "ACTUAL"
+  #       subscriber_email_addresses = ["your-email@example.com"]
+  #     },
+  #     {
+  #       threshold                  = 100
+  #       notification_type          = "ACTUAL"
+  #       subscriber_email_addresses = ["your-email@example.com"]
+  #     },
+  #     {
+  #       threshold                  = 80
+  #       notification_type          = "FORECASTED"
+  #       subscriber_email_addresses = ["your-email@example.com"]
+  #     }
+  #   ]
+  # }
+}

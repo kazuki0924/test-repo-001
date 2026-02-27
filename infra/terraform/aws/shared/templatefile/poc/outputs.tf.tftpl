@@ -1,0 +1,89 @@
+# VPC outputs
+output "vpc_id" {
+  description = "ID of the VPC"
+  value       = module.poc.vpc_id
+}
+
+output "vpc_cidr_block" {
+  description = "CIDR block of the VPC"
+  value       = module.poc.vpc_cidr_block
+}
+
+output "public_subnet_ids" {
+  description = "IDs of public subnets"
+  value       = module.poc.public_subnet_ids
+}
+
+output "private_subnet_ids" {
+  description = "IDs of private subnets"
+  value       = module.poc.private_subnet_ids
+}
+
+# ECR outputs
+output "ecr_repository_url" {
+  description = "URL of the backend ECR repository"
+  value       = module.poc.ecr_repository_url
+}
+
+output "ecr_repository_name" {
+  description = "Name of the backend ECR repository"
+  value       = module.poc.ecr_repository_name
+}
+
+# ALB outputs
+output "alb_dns_name" {
+  description = "DNS name of the ALB"
+  value       = module.poc.alb_dns_name
+}
+
+output "alb_zone_id" {
+  description = "Hosted zone ID of the ALB"
+  value       = module.poc.alb_zone_id
+}
+
+output "alb_arn" {
+  description = "ARN of the ALB"
+  value       = module.poc.alb_arn
+}
+
+# ECS outputs
+output "ecs_cluster_name" {
+  description = "Name of the ECS cluster"
+  value       = module.poc.ecs_cluster_name
+}
+
+output "ecs_cluster_arn" {
+  description = "ARN of the ECS cluster"
+  value       = module.poc.ecs_cluster_arn
+}
+
+output "ecs_service_name" {
+  description = "Name of the ECS service"
+  value       = module.poc.ecs_service_name
+}
+
+output "ecs_security_group_id" {
+  description = "Security group ID of the ECS tasks"
+  value       = module.poc.ecs_security_group_id
+}
+
+# Frontend outputs
+output "s3_bucket_name" {
+  description = "Name of the S3 bucket hosting the frontend app"
+  value       = module.poc.s3_bucket_name
+}
+
+output "cloudfront_distribution_id" {
+  description = "CloudFront distribution ID"
+  value       = module.poc.cloudfront_distribution_id
+}
+
+output "cloudfront_domain_name" {
+  description = "CloudFront distribution domain name"
+  value       = module.poc.cloudfront_domain_name
+}
+
+output "app_url" {
+  description = "URL to access the app"
+  value       = module.poc.app_url
+}

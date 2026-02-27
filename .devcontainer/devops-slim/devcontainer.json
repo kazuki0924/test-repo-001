@@ -1,0 +1,71 @@
+{
+  // ref: https://containers.dev/implementors/json_reference/
+  "name": "02-devops-slim",
+  "service": "devops-slim",
+  "runServices": ["devops-slim"],
+  "dockerComposeFile": ["../common/compose.yml"],
+  "userEnvProbe": "loginInteractiveShell",
+  "shutdownAction": "none",
+  "privileged": true,
+  // "updateRemoteUserUID": false,
+  "initializeCommand": "bash ./.devcontainer/common/scripts/lifecycle/initialize_command.sh",
+  "postCreateCommand": "bash ./.devcontainer/common/scripts/lifecycle/post_create_command.sh",
+  "postStartCommand": "bash ./.devcontainer/common/scripts/lifecycle/post_start_command.sh",
+  // Change to /home/<username> if using a non-root user
+  // You can source .devcontainer/common/.env.devcontainer in your shell in advance to set them dynamically
+  "workspaceFolder": "${localEnv:DEVCONTAINER_HOME:/root}/${localWorkspaceFolderBasename}",
+  "remoteEnv": {
+    "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}"
+  },
+  // Port forwarding: adjust labels in portsAttributes below to match your project's services
+  "forwardPorts": [8080, 8090, 8091, 8092, 3000, 3010, 3020, 3030, 5000, 5173],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        // [devcontainers]
+        // Dev Containers
+        // https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers
+        "ms-vscode-remote.remote-containers",
+        // [GitHub]
+        // GitHub Copilot
+        // https://marketplace.visualstudio.com/items?itemName=GitHub.copilot
+        "GitHub.copilot",
+        // GitHub Copilot Chat
+        // https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat
+        "GitHub.copilot-chat"
+      ]
+    }
+  },
+  "portsAttributes": {
+    "8080": {
+      "label": "HTTP"
+    },
+    "8090": {
+      "label": "HTTPS (NodePort 30443)"
+    },
+    "8091": {
+      "label": "Service 8091"
+    },
+    "8092": {
+      "label": "Service 8092"
+    },
+    "3000": {
+      "label": "Frontend"
+    },
+    "3010": {
+      "label": "Frontend Dev 3010"
+    },
+    "3020": {
+      "label": "Frontend Dev 3020"
+    },
+    "3030": {
+      "label": "Frontend Dev 3030"
+    },
+    "5000": {
+      "label": "API"
+    },
+    "5173": {
+      "label": "Vite Dev Server"
+    }
+  }
+}

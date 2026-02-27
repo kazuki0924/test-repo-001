@@ -1,0 +1,18 @@
+{
+  // User settings sensible defaults
+  //
+  // This file is not applied automatically.
+  // Manually copy and paste these to user's settings.json for use.
+  "vim.insertModeKeyBindings": [
+    {
+      "before": ["j", "j"],
+      "after": ["<Esc>"]
+    }
+  ],
+  "vim.normalModeKeyBindingsNonRecursive": [
+    {
+      "before": ["<C-n>"],
+      "commands": [":nohl"]
+    }
+  ]
+}

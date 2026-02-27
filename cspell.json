@@ -1,0 +1,35 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  "language": "en",
+  "flagWords": [],
+  "ignoreWords": [
+    "Bmhl",
+    "FDTNDATAQYW",
+    "Fels",
+    "Rlehu",
+    "TITFK",
+    "YTKZF",
+    "Zvki",
+    "dxxxxxxxxxxxxx",
+    "liih",
+    "secp",
+    "tbua"
+  ],
+  "ignorePaths": ["**/*.enc.yml"],
+  "allowCompoundWords": true,
+  "dictionaryDefinitions": [
+    {
+      "name": "main",
+      "path": ".cspell-dict.txt",
+      "addWords": true
+    },
+    {
+      "name": "local",
+      "path": ".local.cspell-dict.txt",
+      "addWords": true
+    }
+  ],
+  "dictionaries": ["main", "local"],
+  "words": []
+}

@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Caller workflow for frontend CD. Detailed steps are in the callee workflow.
+# ---
+# フロントエンドCDの呼び出し元ワークフロー。詳細は呼び出し先のワークフローを参照
+
+name: 005-cd-frontend-prod
+
+run-name: cd-frontend-prod
+
+on:
+  push:
+    tags:
+      # SemVer. e.g. v0.1.0
+      - "v[0-9]*.[0-9]*.[0-9]*"
+
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  # TODO:
+  # - GitHub Apps経由でgit tagが作成された場合にのみ実行されるようにする(現状はpushされたタグがSemVerに沿っていれば実行される)
+  # - GitHub Environment機能を使ってprod環境へのワークフローの実行にApproveの押下を必要とさせる
+  cd-frontend:
+    name: cd-frontend
+    uses: ./.github/workflows/801-callee-cd-frontend-react-spa-s3-cloudfront.yml
+    with:
+      AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID_PROD }}
+      ENVIRONMENT: "prod"
+      AWS_S3_BUCKET_FRONTEND: "${{ vars.SYSTEM_NAME }}-prod-frontend"
+      AWS_CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.AWS_CLOUDFRONT_DISTRIBUTION_ID_PROD }}

@@ -1,0 +1,19 @@
+# imports need to be in root module
+# refs: https://developer.hashicorp.com/terraform/language/import
+# NOTE: run `terragrunt init` to generate all terragrunt files after making changes and before running `terragrunt plan` or `terragrunt apply`
+
+%{~ if gh_terraform_org_import == "true" ~}
+
+# [Organization Settings]
+import {
+  to = module.org.github_organization_settings.this
+  id = var.common.github.org
+}
+
+# [Actions Organization Workflow Permissions]
+import {
+  to = module.org.github_actions_organization_workflow_permissions.this
+  id = var.common.github.org
+}
+
+%{~ endif ~}

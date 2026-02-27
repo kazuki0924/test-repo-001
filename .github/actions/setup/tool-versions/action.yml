@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-action.json
+
+# refs:
+# - composite actions:
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/creating-a-composite-action
+
+name: setup-tool-versions
+
+description: |
+  setup tool versions
+  ---
+  ".env.tool-version"で一元管理されたツールのバージョンを使用する
+
+runs:
+  using: composite
+  steps:
+    - name: source .env.tool-versions
+      shell: bash
+      run: |
+        bash ./scripts/bash/github/actions/source_env_tool_versions.sh

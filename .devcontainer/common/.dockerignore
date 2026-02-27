@@ -1,0 +1,7 @@
+# Files not needed during Docker build
+.bashrc
+.bash_history.sample
+.env
+.env.devcontainer
+compose.yml
+scripts/

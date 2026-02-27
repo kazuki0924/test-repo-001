@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-issue-forms.json
+
+# refs:
+#  - Docs:
+#    - GitHub: Syntax for issue forms
+#      - https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms
+#    - GitHub: Syntax for GitHub's form schema
+#      - https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema
+#    - GitHub: Basic writing and formatting syntax: Alerts
+#      - https://docs.github.com/ja/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts
+#  - 参考にしたIssue Templates:
+#    - opentofu issue templates:
+#      - https://github.com/opentofu/opentofu/blob/main/.github/ISSUE_TEMPLATE/feature_request.yml
+
+name: IDP Icebox
+
+title: "<大分類>: <案>"
+
+description: Internal Developer Platformの作業チケット化候補の案のためのIssueテンプレート
+
+labels:
+  - idp
+  - platform-team
+
+projects:
+  - idp
+
+# .github/workflows/301-orgs-issues-create-recommended-types.ymlでIssue type: Iceboxが作成されている前提
+type: Icebox
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issueタイトル例:
+
+        - `k8s: ArgoCD templateの作成`
+        - `terraform: aws network module templateの作成`
+
+        `<大分類>`はこちらを参考にしてください: [当repositoryにおける<大分類(scope)>まとめ](https://github.com/my-org/project-a/blob/dev/docs/conventions/git-commit-message.md#typescope-examples)
+
+  - type: markdown
+    attributes:
+      value: |
+        Platform TeamのIceboxチケット用のIssueテンプレート
+
+        #### はじめに
+
+        - titleから`:`は消さないでください
+        - Iceboxチケットとは: 草案。将来的にやる可能性のある作業、など
+          - e.g. 新しいツールの検証、など
+
+  - type: textarea
+    id: task
+    attributes:
+      label: 概要
+      description: 案の概要を記載してください
+      placeholder: 案の概要を記載してください
+      value: |
+        <!-- 案の概要を記載してください -->
+
+        ### やりたいこと
+
+        - [ ] その1
+    validations:
+      required: true
+
+  - type: textarea
+    id: alerts
+    attributes:
+      label: Alerts
+      description: アラートの表示(必要に応じて追記してください)
+      placeholder: アラートの表示(必要に応じて追記してください)
+      value: |
+        > [!TIP]
+        > `期日(Due Date)`、`緊急度(Urgency Level)`、`要求レベル(Requirements Level)`はIssue画面右側のProjectsフィールドで設定が可能です
+        <!-- その他、TIPに追記することがある場合はここに記載してください -->
+
+        > [!IMPORTANT]
+        > Taskを開始する際はIssue Typeを`Feature`、`Bug`、`Documentation`などに変える、またはこのIssueを閉じて新規にIssueを作成してください
+        <!-- その他、IMPORTANTに追記することがある場合はここに記載してください -->
+
+        <!-- 以下のアラート群は記載例です。使う場合はコメントインしてください。
+        > [!NOTE]
+        > 留意点など
+
+        > [!IMPORTANT]
+        > 要確認事項など
+
+        > [!WARNING]
+        > 注意事項など
+
+        > [!CAUTION]
+        > 絶対にやってはいけないことなど
+        -->
+    validations:
+      required: false

@@ -1,0 +1,3 @@
+migrations-dir: db/migrations
+schema-file: db/schema.sql
+migrations-table: schema_migrations

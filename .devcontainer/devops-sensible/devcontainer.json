@@ -1,0 +1,419 @@
+{
+  // ref: https://containers.dev/implementors/json_reference/
+  "name": "01-devops-sensible",
+  "service": "devops-sensible",
+  "runServices": ["devops-sensible"],
+  "dockerComposeFile": ["../common/compose.yml"],
+  "userEnvProbe": "loginInteractiveShell",
+  "shutdownAction": "none",
+  "privileged": true,
+  // "updateRemoteUserUID": false,
+  "initializeCommand": "bash ./.devcontainer/common/scripts/lifecycle/initialize_command.sh",
+  "postCreateCommand": "bash ./.devcontainer/common/scripts/lifecycle/post_create_command.sh",
+  "postStartCommand": "bash ./.devcontainer/common/scripts/lifecycle/post_start_command.sh",
+  // Change to /home/<username> if using a non-root user
+  // You can source .devcontainer/common/.env.devcontainer in your shell in advance to set them dynamically
+  "workspaceFolder": "${localEnv:DEVCONTAINER_HOME:/root}/${localWorkspaceFolderBasename}",
+  "remoteEnv": {
+    "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}"
+  },
+  // Port forwarding: adjust labels in portsAttributes below to match your project's services
+  "forwardPorts": [8080, 8090, 8091, 8092, 3000, 3010, 3020, 3030, 5000, 5173],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        // [devcontainers]
+        // Dev Containers
+        // https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers
+        "ms-vscode-remote.remote-containers",
+        // [GitHub]
+        // GitHub Copilot
+        // https://marketplace.visualstudio.com/items?itemName=GitHub.copilot
+        "GitHub.copilot",
+        // GitHub Copilot Chat
+        // https://marketplace.visualstudio.com/items?itemName=GitHub.copilot-chat
+        "GitHub.copilot-chat",
+        // GitHub Actions
+        // https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-github-actions
+        "GitHub.vscode-github-actions",
+        // GitHub Pull Requests
+        // https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github
+        "GitHub.vscode-pull-request-github",
+        // GitHub Repositories
+        // https://marketplace.visualstudio.com/items?itemName=GitHub.remotehub
+        "GitHub.remotehub",
+        // GitHub Issue Notebooks
+        // https://marketplace.visualstudio.com/items?itemName=ms-vscode.vscode-github-issue-notebooks
+        "ms-vscode.vscode-github-issue-notebooks",
+        // [AWS]
+        // AWS Toolkit
+        // https://marketplace.visualstudio.com/items?itemName=AmazonWebServices.aws-toolkit-vscode
+        "AmazonWebServices.aws-toolkit-vscode",
+        // Amazon Q
+        // https://marketplace.visualstudio.com/items?itemName=AmazonWebServices.amazon-q-vscode
+        // "AmazonWebServices.amazon-q-vscode",
+        // [Terraform]
+        // HashiCorp Terraform
+        // https://marketplace.visualstudio.com/items?itemName=HashiCorp.terraform
+        "HashiCorp.terraform",
+        // JinjaForm
+        // https://marketplace.visualstudio.com/items?itemName=djpai.jinjaform
+        "djpai.jinjaform",
+        // [Terragrunt]
+        // Terragrunt Language Server
+        // https://marketplace.visualstudio.com/items?itemName=BahramJoharshamshiri.hcl-lsp
+        "BahramJoharshamshiri.hcl-lsp",
+        // [HCL]
+        // HashiCorp HCL
+        // https://marketplace.visualstudio.com/items?itemName=HashiCorp.HCL
+        "HashiCorp.HCL",
+        // HCL Format
+        // https://marketplace.visualstudio.com/items?itemName=fredwangwang.vscode-hcl-format
+        "fredwangwang.vscode-hcl-format",
+        // [k8s]
+        // Kubernetes
+        // https://marketplace.visualstudio.com/items?itemName=ms-kubernetes-tools.vscode-kubernetes-tools
+        "ms-kubernetes-tools.vscode-kubernetes-tools",
+        // Helm Intellisense
+        // https://marketplace.visualstudio.com/items?itemName=Tim-Koehler.helm-intellisense
+        "Tim-Koehler.helm-intellisense",
+        // Helm extras
+        // https://marketplace.visualstudio.com/items?itemName=sandipchitale.vscode-kubernetes-helm-extras
+        "sandipchitale.vscode-kubernetes-helm-extras",
+        // Helm Template Preview
+        // https://marketplace.visualstudio.com/items?itemName=VadzimNestsiarenka.helm-template-preview-and-more
+        "VadzimNestsiarenka.helm-template-preview-and-more",
+        // helm-ls
+        // https://marketplace.visualstudio.com/items?itemName=helm-ls.helm-ls
+        "helm-ls.helm-ls",
+        // [Jsonnet]
+        // Jsonnet Language Server
+        // https://marketplace.visualstudio.com/items?itemName=Grafana.vscode-jsonnet
+        "Grafana.vscode-jsonnet",
+        // [Ansible]
+        // https://marketplace.visualstudio.com/items?itemName=redhat.ansible
+        "redhat.ansible",
+        // [Docker]
+        // This got replaced by the Container Tools extension:
+        // Docker
+        // https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-docker
+        // "ms-azuretools.vscode-docker",
+        // hadolint
+        // https://marketplace.visualstudio.com/items?itemName=exiasr.hadolint
+        "exiasr.hadolint",
+        // Docker DX
+        // https://marketplace.visualstudio.com/items?itemName=docker.docker
+        "docker.docker",
+        // Container Tools
+        // https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-containers
+        "ms-azuretools.vscode-containers",
+        // [golang]
+        // golang
+        // https://marketplace.visualstudio.com/items?itemName=golang.Go
+        "golang.Go",
+        // Go Test Explorer
+        // https://marketplace.visualstudio.com/items?itemName=premparihar.gotestexplorer
+        "premparihar.gotestexplorer",
+        // [python]
+        // Python
+        // https://marketplace.visualstudio.com/items?itemName=ms-python.python
+        "ms-python.python",
+        // Pylance
+        // https://marketplace.visualstudio.com/items?itemName=ms-python.vscode-pylance
+        "ms-python.vscode-pylance",
+        // Python Debugger
+        // https://marketplace.visualstudio.com/items?itemName=ms-python.debugpy
+        "ms-python.debugpy",
+        // Ruff
+        // https://marketplace.visualstudio.com/items?itemName=charliermarsh.ruff
+        "charliermarsh.ruff",
+        // Mypy Type Checker
+        // https://marketplace.visualstudio.com/items?itemName=ms-python.mypy-type-checker
+        "ms-python.mypy-type-checker",
+        // Python Test Explorer for Visual Studio Code
+        // https://marketplace.visualstudio.com/items?itemName=LittleFoxTeam.vscode-python-test-adapter
+        "LittleFoxTeam.vscode-python-test-adapter",
+        // autoDocstring - Python Docstring Generator
+        // https://marketplace.visualstudio.com/items?itemName=njpwerner.autodocstring
+        "njpwerner.autodocstring",
+        // AWS boto3
+        // https://marketplace.visualstudio.com/items?itemName=Boto3typed.boto3-ide
+        "Boto3typed.boto3-ide",
+        // Better Jinja
+        // https://marketplace.visualstudio.com/items?itemName=samuelcolvin.jinjahtml
+        "samuelcolvin.jinjahtml",
+        // Jinja
+        // https://marketplace.visualstudio.com/items?itemName=wholroyd.jinja
+        "wholroyd.jinja",
+        // jinja-lsp
+        // https://marketplace.visualstudio.com/items?itemName=urosmrkobrada.jinja-lsp
+        "urosmrkobrada.jinja-lsp",
+        // Pylint
+        // https://marketplace.visualstudio.com/items?itemName=ms-python.pylint
+        "ms-python.pylint",
+        // Wolf
+        // https://marketplace.visualstudio.com/items?itemName=traBpUkciP.wolf
+        "traBpUkciP.wolf",
+        // [JavaScript / TypeScript]
+        // npm Intellisense
+        // https://marketplace.visualstudio.com/items?itemName=christian-kohler.npm-intellisense
+        "christian-kohler.npm-intellisense",
+        // [Shell]
+        // shfmt
+        // https://marketplace.visualstudio.com/items?itemName=mkhl.shfmt
+        "mkhl.shfmt",
+        // ShellCheck
+        // https://marketplace.visualstudio.com/items?itemName=timonwong.shellcheck
+        "timonwong.shellcheck",
+        // Bash IDE
+        // https://marketplace.visualstudio.com/items?itemName=mads-hartmann.bash-ide-vscode
+        "mads-hartmann.bash-ide-vscode",
+        // Bats (Bash Automated Testing System)
+        // https://marketplace.visualstudio.com/items?itemName=jetmartin.bats
+        "jetmartin.bats",
+        // [Makefile]
+        // Makefile Tools
+        // https://marketplace.visualstudio.com/items?itemName=ms-vscode.makefile-tools
+        "ms-vscode.makefile-tools",
+        // [JSON, JSONC, JavaScript, TypeScript, etc.]
+        // Biome
+        // https://marketplace.visualstudio.com/items?itemName=biomejs.biome
+        "biomejs.biome",
+        // Prettier - Code formatter
+        // https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode
+        "esbenp.prettier-vscode",
+        // [JSON, JSONC, YAML, JavaScript, TypeScript, etc.]
+        // ESLint
+        // https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint
+        "dbaeumer.vscode-eslint",
+        // [YAML]
+        // YAML
+        // https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml
+        "redhat.vscode-yaml",
+        // [TOML]
+        // Even Better TOML
+        // https://marketplace.visualstudio.com/items?itemName=tamasfe.even-better-toml
+        "tamasfe.even-better-toml",
+        // [HTML, XML, etc.]
+        // Auto Rename Tag
+        // https://marketplace.visualstudio.com/items?itemName=formulahendry.auto-rename-tag
+        "formulahendry.auto-rename-tag",
+        // [XML]
+        // XML
+        // https://marketplace.visualstudio.com/items?itemName=redhat.vscode-xml
+        "redhat.vscode-xml",
+        // [CSV]
+        // Better CSV Syntax
+        // https://marketplace.visualstudio.com/items?itemName=jeff-hykin.better-csv-syntax
+        "jeff-hykin.better-csv-syntax",
+        // [SQL]
+        // sqlfluff
+        // https://marketplace.visualstudio.com/items?itemName=dorzey.vscode-sqlfluff
+        // "dorzey.vscode-sqlfluff",
+        // [GraphQL]
+        // GraphQL: Syntax Highlighting
+        // https://marketplace.visualstudio.com/items?itemName=GraphQL.vscode-graphql-syntax
+        "GraphQL.vscode-graphql-syntax",
+        // GraphQL: Language Feature Support
+        // https://marketplace.visualstudio.com/items?itemName=GraphQL.vscode-graphql
+        "GraphQL.vscode-graphql",
+        // [dotenv]
+        // Dotenv Official +Vault
+        // https://marketplace.visualstudio.com/items?itemName=dotenv.dotenv-vscode
+        "dotenv.dotenv-vscode",
+        // [Markdown]
+        // Markdown All in One
+        // https://marketplace.visualstudio.com/items?itemName=yzhang.markdown-all-in-one
+        "yzhang.markdown-all-in-one",
+        // Markdown Extended
+        // https://marketplace.visualstudio.com/items?itemName=jebbs.markdown-extended
+        "jebbs.markdown-extended",
+        // markdownlint
+        // https://marketplace.visualstudio.com/items?itemName=DavidAnson.vscode-markdownlint
+        "DavidAnson.vscode-markdownlint",
+        // [Markdown: bierner]
+        // Markdown Preview Github Styling
+        // https://marketplace.visualstudio.com/items?itemName=bierner.markdown-preview-github-styles
+        "bierner.markdown-preview-github-styles",
+        // Markdown Preview Mermaid Support
+        // https://marketplace.visualstudio.com/items?itemName=bierner.markdown-mermaid
+        "bierner.markdown-mermaid",
+        // Markdown Preview VS Code Highlighting
+        // https://marketplace.visualstudio.com/items?itemName=bierner.markdown-shiki
+        "bierner.markdown-shiki",
+        // Markdown Footnotes
+        // https://marketplace.visualstudio.com/items?itemName=bierner.markdown-footnotes
+        "bierner.markdown-footnotes",
+        // Markdown Emoji
+        // https://marketplace.visualstudio.com/items?itemName=bierner.markdown-emoji
+        "bierner.markdown-emoji",
+        // Markdown Checkboxes
+        // https://marketplace.visualstudio.com/items?itemName=bierner.markdown-checkbox
+        "bierner.markdown-checkbox",
+        // [Markdown: Mermaid]
+        // Mermaid Chart
+        // https://marketplace.visualstudio.com/items?itemName=MermaidChart.vscode-mermaid-chart
+        "MermaidChart.vscode-mermaid-chart",
+        // vscode-mermAId
+        // https://marketplace.visualstudio.com/items?itemName=ms-vscode.copilot-mermaid-diagram
+        "ms-vscode.copilot-mermaid-diagram",
+        // [Markdown: Marp]
+        // Marp for VS Code
+        // https://marketplace.visualstudio.com/items?itemName=marp-team.marp-vscode&ref=trap.jp
+        "marp-team.marp-vscode",
+        // [Draw.io]
+        // Draw.io Integration
+        // https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio
+        "hediet.vscode-drawio",
+        // Drawio Preview
+        // https://marketplace.visualstudio.com/items?itemName=purocean.drawio-preview
+        "purocean.drawio-preview",
+        // [Editor Config]
+        // EditorConfig for VS Code
+        "EditorConfig.EditorConfig",
+        // [git]
+        // Git History
+        // https://marketplace.visualstudio.com/items?itemName=donjayamanne.githistory
+        "donjayamanne.githistory",
+        // Git Graph
+        // https://marketplace.visualstudio.com/items?itemName=mhutchie.git-graph
+        "mhutchie.git-graph",
+        // [Natural Language]
+        // Write Good Linter
+        // https://marketplace.visualstudio.com/items/?itemName=travisthetechie.write-good-linter
+        "travisthetechie.write-good-linter",
+        // Code Spell Checker
+        // https://marketplace.visualstudio.com/items?itemName=streetsidesoftware.code-spell-checker
+        "streetsidesoftware.code-spell-checker",
+        // textlint
+        // https://marketplace.visualstudio.com/items?itemName=3w36zj6.textlint
+        "3w36zj6.textlint",
+        // テキスト校正くん
+        // https://marketplace.visualstudio.com/items?itemName=ICS.japanese-proofreading
+        "ICS.japanese-proofreading",
+        // [Comments]
+        // Better Comments
+        // https://marketplace.visualstudio.com/items?itemName=aaron-bond.better-comments
+        "aaron-bond.better-comments",
+        // Comment Anchors
+        // https://marketplace.visualstudio.com/items?itemName=ExodiusStudios.comment-anchors
+        "ExodiusStudios.comment-anchors",
+        // [Vim]
+        // Vim
+        // https://marketplace.visualstudio.com/items?itemName=vscodevim.vim
+        "vscodevim.vim",
+        // [Gremlins]
+        // Gremlins tracker for Visual Studio Code
+        // https://marketplace.visualstudio.com/items?itemName=nhoizey.gremlins
+        "nhoizey.gremlins",
+        // zenkaku
+        // https://marketplace.visualstudio.com/items?itemName=mosapride.zenkaku
+        "mosapride.zenkaku",
+        // Render Line Endings
+        // https://marketplace.visualstudio.com/items?itemName=medo64.render-crlf
+        "medo64.render-crlf",
+        // [Errors]
+        // Error Lens
+        // https://marketplace.visualstudio.com/items?itemName=usernamehw.errorlens
+        "usernamehw.errorlens",
+        // [Autocompletes/IntelliSense]
+        // IntelliCode
+        // https://marketplace.visualstudio.com/items?itemName=VisualStudioExptTeam.vscodeintellicode
+        // "VisualStudioExptTeam.vscodeintellicode",
+        // IntelliCode Completions
+        // https://marketplace.visualstudio.com/items?itemName=VisualStudioExptTeam.vscodeintellicode-completions
+        // "VisualStudioExptTeam.vscodeintellicode-completions",
+        // IntelliCode API Usage Examples
+        // https://marketplace.visualstudio.com/items?itemName=VisualStudioExptTeam.intellicode-api-usage-examples
+        // "VisualStudioExptTeam.intellicode-api-usage-examples",
+        // Path Intellisense
+        // https://marketplace.visualstudio.com/items?itemName=christian-kohler.path-intellisense
+        "christian-kohler.path-intellisense",
+        // [Run on Save]
+        // Run on Save
+        // https://marketplace.visualstudio.com/items?itemName=emeraldwalk.RunOnSave
+        "emeraldwalk.RunOnSave",
+        // [String Manipulation]
+        // String Manipulation
+        // https://marketplace.visualstudio.com/items?itemName=marclipovsky.string-manipulation
+        "marclipovsky.string-manipulation",
+        // Sort lines
+        // https://marketplace.visualstudio.com/items?itemName=Tyriar.sort-lines
+        "Tyriar.sort-lines",
+        // [Security Scans]
+        // Trivy Vulnerability Scanner
+        // https://marketplace.visualstudio.com/items?itemName=AquaSecurityOfficial.trivy-vulnerability-scanner
+        "AquaSecurityOfficial.trivy-vulnerability-scanner",
+        // [Testing]
+        // Coverage Gutters
+        // https://marketplace.visualstudio.com/items?itemName=ryanluker.vscode-coverage-gutters
+        "ryanluker.vscode-coverage-gutters",
+        // Code Coverage
+        // https://marketplace.visualstudio.com/items?itemName=markis.code-coverage
+        // "markis.code-coverage",
+        // Test Explorer UI
+        // https://marketplace.visualstudio.com/items?itemName=hbenl.vscode-test-explorer
+        "hbenl.vscode-test-explorer",
+        // [Version]
+        // Version Lens
+        // https://marketplace.visualstudio.com/items?itemName=pflannery.vscode-versionlens
+        "pflannery.vscode-versionlens",
+        // [VSCode: Status Bar]
+        // Formatting Toggle
+        // https://marketplace.visualstudio.com/items?itemName=tombonnike.vscode-status-bar-format-toggle
+        "tombonnike.vscode-status-bar-format-toggle",
+        // Current File Path
+        // https://marketplace.visualstudio.com/items?itemName=YoshinoriN.current-file-path
+        "YoshinoriN.current-file-path",
+        // Reload
+        // https://marketplace.visualstudio.com/items?itemName=natqe.reload
+        "natqe.reload",
+        // [VSCode: Bracket]
+        // Bracket Lens
+        // https://marketplace.visualstudio.com/items?itemName=wraith13.bracket-lens
+        "wraith13.bracket-lens",
+        // [VSCode: Icon Theme]
+        // Symbols
+        // https://marketplace.visualstudio.com/items?itemName=miguelsolorio.symbols
+        "miguelsolorio.symbols",
+        // [VSCode: Product Icon Theme]
+        // Material Product Icons
+        // https://marketplace.visualstudio.com/items?itemName=PKief.material-product-icons
+        "PKief.material-product-icons"
+      ]
+    }
+  },
+  "portsAttributes": {
+    "8080": {
+      "label": "HTTP"
+    },
+    "8090": {
+      // Maps to Kubernetes NodePort 30443 (HTTPS)
+      "label": "HTTPS (NodePort 30443)"
+    },
+    "8091": {
+      "label": "Service 8091"
+    },
+    "8092": {
+      "label": "Service 8092"
+    },
+    "3000": {
+      "label": "Frontend"
+    },
+    "3010": {
+      "label": "Frontend Dev 3010"
+    },
+    "3020": {
+      "label": "Frontend Dev 3020"
+    },
+    "3030": {
+      "label": "Frontend Dev 3030"
+    },
+    "5000": {
+      "label": "API"
+    },
+    "5173": {
+      "label": "Vite Dev Server"
+    }
+  }
+}

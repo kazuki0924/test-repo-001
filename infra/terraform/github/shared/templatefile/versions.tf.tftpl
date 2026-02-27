@@ -1,0 +1,40 @@
+# refs:
+# - https://developer.hashicorp.com/terraform/language/expressions/version-constraints
+# - https://developer.hashicorp.com/terraform/language/providers/requirement
+terraform {
+  required_version = "~> ${terraform_version}"
+
+  required_providers {
+    # !CAUTION: child module for GitHub Provider must add a required_providers for "integrations/github" or it will try and install "hashicorp/github"
+    # refs: https://registry.terraform.io/providers/integrations/github/latest/docs
+    github = {
+      source  = "integrations/github"
+      version = "~> ${terraform_provider_main_version}"
+    }
+    local = {
+      # refs: https://registry.terraform.io/providers/hashicorp/local/latest/docs
+      source  = "hashicorp/local"
+      version = "~> ${terraform_provider_local_version}"
+    }
+    null = {
+      # refs: https://registry.terraform.io/providers/hashicorp/null/latest/docs
+      source  = "hashicorp/null"
+      version = "~> ${terraform_provider_null_version}"
+    }
+    random = {
+      # refs: https://registry.terraform.io/providers/hashicorp/random/latest/docs
+      source  = "hashicorp/random"
+      version = "~> ${terraform_provider_random_version}"
+    }
+    external = {
+      # refs: https://registry.terraform.io/providers/hashicorp/external/latest/docs
+      source  = "hashicorp/external"
+      version = "~> ${terraform_provider_external_version}"
+    }
+    assert = {
+      # refs: https://registry.terraform.io/providers/hashicorp/assert/latest/docs
+      source  = "hashicorp/assert"
+      version = "~> ${terraform_provider_assert_version}"
+    }
+  }
+}

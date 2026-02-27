@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Caller workflow for frontend CD. Detailed steps are in the callee workflow.
+# ---
+# フロントエンドCDの呼び出し元ワークフロー。詳細は呼び出し先のワークフローを参照
+
+name: 004-cd-frontend-stg
+
+run-name: cd-frontend-stg
+
+on:
+  pull_request:
+    branches:
+      - stg
+    types:
+      - closed
+
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  cd-frontend:
+    name: cd-frontend
+    # PRがマージされたとき、またはworkflow_dispatchで手動トリガーされたときに実行
+    if: ${{ github.event.pull_request.merged == true || github.event_name == 'workflow_dispatch' }}
+    uses: ./.github/workflows/801-callee-cd-frontend-react-spa-s3-cloudfront.yml
+    with:
+      AWS_ACCOUNT_ID: "${{ vars[format('AWS_ACCOUNT_ID_{0}', github.base_ref || github.ref_name)] }}"
+      ENVIRONMENT: ${{ github.base_ref || github.ref_name }}
+      AWS_S3_BUCKET_FRONTEND: "${{ vars.SYSTEM_NAME }}-${{ github.base_ref || github.ref_name }}-s3-frontend"
+      AWS_CLOUDFRONT_DISTRIBUTION_ID: ${{ vars[format('AWS_CLOUDFRONT_DISTRIBUTION_ID_{0}', github.base_ref || github.ref_name)] }}

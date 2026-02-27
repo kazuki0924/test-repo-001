@@ -1,0 +1,26 @@
+mutation UpdateProjectV2ItemFieldValue($projectId: ID!, $itemId: ID!, $statusFieldId: ID!, $statusOptionId: String!) {
+  updateProjectV2ItemFieldValue(
+    input: {
+      projectId: $projectId
+      itemId: $itemId
+      fieldId: $statusFieldId
+      value: { singleSelectOptionId: $statusOptionId }
+    }
+  ) {
+    projectV2Item {
+      id
+      fieldValues(first: 100) {
+        nodes {
+          ... on ProjectV2ItemFieldSingleSelectValue {
+            name
+            field {
+              ... on ProjectV2SingleSelectField {
+                name
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

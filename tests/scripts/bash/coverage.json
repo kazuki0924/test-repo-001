@@ -1,0 +1,89 @@
+{
+  "files": [
+    {
+      "file": "/root/project-a/scripts/bash/lib/dotenv.sh",
+      "percent_covered": "100.00",
+      "covered_lines": "23",
+      "total_lines": "23"
+    },
+    {
+      "file": "/root/project-a/scripts/bash/github/workflows/projects_update_status.sh",
+      "percent_covered": "100.00",
+      "covered_lines": "118",
+      "total_lines": "118"
+    },
+    {
+      "file": "/root/project-a/scripts/bash/lib/badge.sh",
+      "percent_covered": "100.00",
+      "covered_lines": "17",
+      "total_lines": "17"
+    },
+    {
+      "file": "/root/project-a/scripts/bash/github/workflows/pr_body_add_job_summary_badge.sh",
+      "percent_covered": "100.00",
+      "covered_lines": "43",
+      "total_lines": "43"
+    },
+    {
+      "file": "/root/project-a/scripts/bash/github/workflows/orgs_crud_issue_type.sh",
+      "percent_covered": "100.00",
+      "covered_lines": "148",
+      "total_lines": "148"
+    },
+    {
+      "file": "/root/project-a/scripts/bash/github/workflows/issues_comment_branch_creation_commands.sh",
+      "percent_covered": "100.00",
+      "covered_lines": "60",
+      "total_lines": "60"
+    },
+    {
+      "file": "/root/project-a/scripts/bash/lib/validations.sh",
+      "percent_covered": "100.00",
+      "covered_lines": "70",
+      "total_lines": "70"
+    },
+    {
+      "file": "/root/project-a/scripts/bash/github/actions/validate_branch_name.sh",
+      "percent_covered": "100.00",
+      "covered_lines": "15",
+      "total_lines": "15"
+    },
+    {
+      "file": "/root/project-a/scripts/bash/github/actions/extract_issue_number_from_branch_name.sh",
+      "percent_covered": "100.00",
+      "covered_lines": "13",
+      "total_lines": "13"
+    },
+    {
+      "file": "/root/project-a/scripts/bash/github/workflows/pr_change_title_using_branch_name.sh",
+      "percent_covered": "100.00",
+      "covered_lines": "28",
+      "total_lines": "28"
+    },
+    {
+      "file": "/root/project-a/scripts/bash/lib/log.sh",
+      "percent_covered": "100.00",
+      "covered_lines": "40",
+      "total_lines": "40"
+    },
+    {
+      "file": "/root/project-a/scripts/bash/github/actions/set_owner_repo_vars.sh",
+      "percent_covered": "100.00",
+      "covered_lines": "12",
+      "total_lines": "12"
+    },
+    {
+      "file": "/root/project-a/scripts/bash/github/actions/check_if_string_contains_japanese.sh",
+      "percent_covered": "100.00",
+      "covered_lines": "20",
+      "total_lines": "20"
+    }
+  ],
+  "percent_covered": "100.00",
+  "covered_lines": 607,
+  "total_lines": 607,
+  "percent_low": 25,
+  "percent_high": 75,
+  "command": "bats",
+  "date": "2025-05-30 03:04:17"
+}

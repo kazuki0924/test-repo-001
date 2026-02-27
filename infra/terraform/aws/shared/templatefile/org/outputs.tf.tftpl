@@ -1,0 +1,35 @@
+output "account_ids" {
+  description = "Organization account IDs (name_short => account_id)"
+  value       = module.org.account_ids
+}
+
+output "iam_account_alias" {
+  description = "IAM account alias for the management account"
+  value       = module.org.iam_account_alias
+}
+
+output "iam_admin_user_name" {
+  description = "IAM admin user name"
+  value       = module.org.iam_admin_user_name
+}
+
+output "iam_admin_user_password" {
+  description = "IAM admin user initial login password"
+  sensitive   = true
+  value       = module.org.iam_admin_user_password
+}
+
+output "console_login_url" {
+  description = "AWS Management Console sign-in URL for the management account"
+  value       = module.org.console_login_url
+}
+
+output "delegated_administrators" {
+  description = "Delegated administrator registrations (key => { account_id, service_principal })"
+  value       = module.org.delegated_administrators
+}
+
+output "switch_role_urls" {
+  description = "Switch role URLs for member accounts (name_short => URL)"
+  value       = module.org.switch_role_urls
+}

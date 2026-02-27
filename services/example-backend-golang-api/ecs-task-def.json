@@ -1,0 +1,31 @@
+{
+  "family": "{{ must_env `ECS_SERVICE` }}",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "{{ must_env `EXECUTION_ROLE_ARN` }}",
+  "taskRoleArn": "{{ must_env `TASK_ROLE_ARN` }}",
+  "containerDefinitions": [
+    {
+      "name": "backend",
+      "image": "{{ must_env `IMAGE_URI` }}",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8080,
+          "hostPort": 8080,
+          "protocol": "tcp"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/{{ must_env `ECS_SERVICE` }}",
+          "awslogs-region": "{{ must_env `AWS_REGION` }}",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

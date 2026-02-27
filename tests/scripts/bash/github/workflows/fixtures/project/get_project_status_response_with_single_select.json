@@ -1,0 +1,46 @@
+[
+  {
+    "data": {
+      "node": {
+        "project": {
+          "fields": {
+            "nodes": [
+              {
+                "id": "PVTF_field1",
+                "name": "Status",
+                "options": [
+                  {
+                    "id": "option1",
+                    "name": "Todo"
+                  },
+                  {
+                    "id": "option2",
+                    "name": "In Progress"
+                  },
+                  {
+                    "id": "option3",
+                    "name": "Done"
+                  }
+                ]
+              },
+              {
+                "id": "PVTF_field2",
+                "name": "Urgency",
+                "options": [
+                  {
+                    "id": "urgency1",
+                    "name": "Low"
+                  },
+                  {
+                    "id": "urgency2",
+                    "name": "High"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+]

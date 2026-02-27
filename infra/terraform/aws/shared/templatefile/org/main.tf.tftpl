@@ -1,0 +1,14 @@
+module "org" {
+  source = "../../../modules/org"
+
+  common  = var.common
+  secrets = var.secrets
+  is_ci   = var.is_ci
+  is_test = var.is_test
+
+  organizations            = var.organizations
+  organizational_units     = var.organizational_units
+  account                  = var.account
+  delegated_administrators = var.delegated_administrators
+  iam_admin_user           = var.iam_admin_user
+}

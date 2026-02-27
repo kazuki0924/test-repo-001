@@ -1,0 +1,244 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# CI checks for shell scripts
+# ---
+# シェルスクリプトのCIチェック
+
+name: 402-ci-shell
+
+run-name: ci-shell
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - stg
+      - prod
+    paths:
+      - "**/*.sh"
+      - "**/*.bats"
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: write
+
+env:
+  # * NOTE: These are for suppressing warnings in the editor(They are overridden in the "Setup tool versions" step):
+  SHELLCHECK_VERSION: noop
+  SHFMT_VERSION: noop
+  BATS_VERSION: noop
+  BATS_SUPPORT_VERSION: noop
+  BATS_ASSERT_VERSION: noop
+  BATS_FILE_VERSION: noop
+  BATS_MOCK_VERSION: noop
+  KCOV_VERSION: noop
+  BATS_LIB_PATH: ~/.local/lib/bats
+
+jobs:
+  shellcheck:
+    name: shellcheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Cache shellcheck
+        id: cache-shellcheck
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.local/bin/shellcheck
+          key: ${{ runner.os }}-shellcheck-${{ env.SHELLCHECK_VERSION }}
+
+      - name: Install shellcheck
+        if: steps.cache-shellcheck.outputs.cache-hit != 'true'
+        env:
+          SHELLCHECK_VERSION: ${{ env.SHELLCHECK_VERSION }}
+        run: |
+          BINARY_NAME="shellcheck"
+          REPOSITORY_NAME="koalaman/shellcheck"
+          TAG_NAME="v${SHELLCHECK_VERSION}"
+          TARGETARCH="$(arch)"
+          RELEASE_FILE_NAME_WO_EXTENSION="${BINARY_NAME}-${TAG_NAME}.linux.${TARGETARCH}"
+          RELEASE_FILE_NAME="${RELEASE_FILE_NAME_WO_EXTENSION}.tar.xz"
+          wget --progress=dot:giga "https://github.com/${REPOSITORY_NAME}/releases/download/${TAG_NAME}/${RELEASE_FILE_NAME}"
+          tar -Jxvf "${RELEASE_FILE_NAME}"
+          mv -v "shellcheck-v${SHELLCHECK_VERSION}/shellcheck" "${BINARY_NAME}"
+          install -v -m 0755 "${BINARY_NAME}" ~/.local/bin
+
+      - name: Run shellcheck
+        run: |
+          # refs: https://www.shellcheck.net/wiki/Recursiveness
+          shopt -s nullglob dotglob globstar
+          shellcheck ./**/*.{sh,bats,bash,ksh,bashrc,bash_profile,bash_login,bash_logout}
+
+  shfmt:
+    name: shfmt
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Cache shfmt
+        id: cache-shfmt
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.local/bin/shfmt
+          key: ${{ runner.os }}-shfmt-${{ env.SHFMT_VERSION }}
+
+      - name: Install shfmt
+        if: steps.cache-shfmt.outputs.cache-hit != 'true'
+        env:
+          SHFMT_VERSION: ${{ env.SHFMT_VERSION }}
+        run: |
+          BINARY_NAME="shfmt"
+          REPOSITORY_NAME="mvdan/sh"
+          TAG_NAME="v${SHFMT_VERSION}"
+          TARGETARCH="$(dpkg --print-architecture)"
+          RELEASE_FILE_NAME="${BINARY_NAME}_${TAG_NAME}_linux_${TARGETARCH}"
+          wget --progress=dot:giga "https://github.com/${REPOSITORY_NAME}/releases/download/${TAG_NAME}/${RELEASE_FILE_NAME}"
+          mv -v "${RELEASE_FILE_NAME}" "${BINARY_NAME}"
+          install -v -m 0755 "${BINARY_NAME}" ~/.local/bin
+
+      - name: Run shfmt
+        run: |
+          # EditorConfig settings will be used automatically
+          shfmt --list --diff .
+
+  bats-coverage:
+    name: bats-coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Cache bats
+        id: cache-bats
+        uses: actions/cache@v5.0.3
+        with:
+          path: |
+            ~/.local/bin/bats
+            ~/.local/lib/bats
+            ~/.local/lib/bats-core
+            ~/.local/libexec/bats-core
+          key: ${{ runner.os }}-bats-${{ env.BATS_VERSION }}-${{ env.BATS_SUPPORT_VERSION }}-${{ env.BATS_ASSERT_VERSION }}-${{ env.BATS_FILE_VERSION }}-${{ env.BATS_MOCK_VERSION }}
+          restore-keys: |
+            ${{ runner.os }}-bats-
+
+      - name: Install bats and it's libraries
+        if: steps.cache-bats.outputs.cache-hit != 'true'
+        env:
+          BATS_VERSION: ${{ env.BATS_VERSION }}
+          BATS_SUPPORT_VERSION: ${{ env.BATS_SUPPORT_VERSION }}
+          BATS_ASSERT_VERSION: ${{ env.BATS_ASSERT_VERSION }}
+          BATS_FILE_VERSION: ${{ env.BATS_FILE_VERSION }}
+          BATS_MOCK_VERSION: ${{ env.BATS_MOCK_VERSION }}
+        run: |
+          git clone --depth 1 --single-branch --branch "v${BATS_VERSION}" https://github.com/bats-core/bats-core && \
+          ./bats-core/install.sh /usr/local
+          git clone --depth 1 --single-branch --branch "v${BATS_SUPPORT_VERSION}" https://github.com/bats-core/bats-support "${BATS_LIB_PATH}/bats-support"
+          git clone --depth 1 --single-branch --branch "v${BATS_ASSERT_VERSION}" https://github.com/bats-core/bats-assert "${BATS_LIB_PATH}/bats-assert"
+          git clone --depth 1 --single-branch --branch "v${BATS_FILE_VERSION}" https://github.com/bats-core/bats-file "${BATS_LIB_PATH}/bats-file"
+          git clone --depth 1 --single-branch --branch "v${BATS_MOCK_VERSION}" https://github.com/jasonkarns/bats-mock "${BATS_LIB_PATH}/bats-mock"
+
+      - name: bats
+        run: |
+          bats --recursive .
+
+      - name: Cache kcov
+        id: cache-kcov
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.local/bin/kcov
+          key: ${{ runner.os }}-kcov-${{ env.KCOV_VERSION }}
+
+      - name: Install kcov
+        if: steps.cache-kcov.outputs.cache-hit != 'true'
+        env:
+          KCOV_VERSION: ${{ env.KCOV_VERSION }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential binutils-dev libcurl4-openssl-dev zlib1g-dev libdw-dev libiberty-dev
+          git clone --depth 1 --single-branch --branch "v${KCOV_VERSION}" https://github.com/SimonKagstrom/kcov
+          mkdir -p kcov/build
+          cmake -S kcov -B kcov/build
+          make -C kcov/build
+          install --verbose --mode=0755 kcov/build/src/kcov ~/.local/bin
+
+      - name: kcov
+        run: |
+          kcov --dump-summary --exclude-region=coverage-ignore-begin:coverage-ignore-end --include-path=./scripts ./coverage bats --recursive .
+
+      - name: Check coverage
+        env:
+          BATS_COVERAGE_REQUIREMENTS: 90
+        run: |
+          # Extract coverage percentage using jq
+          COVERAGE_PERCENT="$(jq -r '.percent_covered' ./coverage/bats/coverage.json)"
+          COVERAGE_INT="$(printf "%.0f" "${COVERAGE_PERCENT}")"
+
+          echo "Overall coverage: ${COVERAGE_PERCENT}%"
+
+          if [[ "${COVERAGE_INT}" -lt "${BATS_COVERAGE_REQUIREMENTS}" ]]; then
+            echo "::error::Test coverage is ${COVERAGE_PERCENT}%, which is below the required ${BATS_COVERAGE_REQUIREMENTS}%."
+            exit 1
+          fi
+
+          echo "COVERAGE_PERCENT=${COVERAGE_PERCENT}" >> "${GITHUB_ENV}"
+
+      - name: Update coverage files
+        run: |
+          echo "Updating ./tests/scripts/bash/coverage.json with the latest coverage report..."
+          cat ./coverage/bats/coverage.json > ./tests/scripts/bash/coverage.json
+          echo "Updated ./tests/scripts/bash/coverage.json with the latest coverage report"
+          echo "Updating README.md badge with the latest coverage report..."
+          sed -i "s|https://img.shields.io/badge/coverage-[0-9]\+%|https://img.shields.io/badge/coverage-${COVERAGE_PERCENT}%|g" README.md
+          echo "Updated README.md badge with the latest coverage report"
+
+      - name: Commit and push changes
+        run: |
+          # Configure git
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+
+          # Commit the changes
+          git add ./tests/scripts/bash/coverage.json README.md
+          git commit -m "chore(test): update bats coverage report [skip ci]" || { echo "No changes to commit"; exit 0; }
+          git push

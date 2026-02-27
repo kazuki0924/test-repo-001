@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Caller workflow for frontend CD. Detailed steps are in the callee workflow.
+# ---
+# フロントエンドCDの呼び出し元ワークフロー。詳細は呼び出し先のワークフローを参照
+
+name: 003-cd-frontend-dev
+
+run-name: cd-frontend-dev
+
+on:
+  pull_request:
+    branches:
+      - dev
+    types:
+      - closed
+
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  resolve:
+    name: resolve
+    runs-on: ubuntu-24.04
+    # PRがマージされたとき、またはworkflow_dispatchで手動トリガーされたときに実行
+    if: ${{ github.event.pull_request.merged == true || github.event_name == 'workflow_dispatch' }}
+    timeout-minutes: 5
+    outputs:
+      environment: ${{ steps.resolve.outputs.environment }}
+      aws_account_id: ${{ steps.resolve.outputs.aws_account_id }}
+      aws_s3_bucket_frontend: ${{ steps.resolve.outputs.aws_s3_bucket_frontend }}
+      aws_cloudfront_distribution_id: ${{ steps.resolve.outputs.aws_cloudfront_distribution_id }}
+    steps:
+      - name: Resolve environment-specific variables
+        id: resolve
+        env:
+          ENVIRONMENT: ${{ github.base_ref || github.ref_name }}
+          SYSTEM_NAME: ${{ vars.SYSTEM_NAME }}
+          AWS_ACCOUNT_ID: "${{ vars[format('AWS_ACCOUNT_ID_{0}', github.base_ref || github.ref_name)] }}"
+          AWS_CLOUDFRONT_DISTRIBUTION_ID: "${{ vars[format('AWS_CLOUDFRONT_DISTRIBUTION_ID_{0}', github.base_ref || github.ref_name)] }}"
+        run: |
+          {
+            echo "environment=${ENVIRONMENT}"
+            echo "aws_account_id=${AWS_ACCOUNT_ID}"
+            echo "aws_s3_bucket_frontend=${SYSTEM_NAME}-${ENVIRONMENT}-s3-frontend"
+            echo "aws_cloudfront_distribution_id=${AWS_CLOUDFRONT_DISTRIBUTION_ID}"
+          } >> "${GITHUB_OUTPUT}"
+
+  cd-frontend:
+    name: cd-frontend
+    needs: resolve
+    uses: ./.github/workflows/801-callee-cd-frontend-react-spa-s3-cloudfront.yml
+    with:
+      AWS_ACCOUNT_ID: ${{ needs.resolve.outputs.aws_account_id }}
+      ENVIRONMENT: ${{ needs.resolve.outputs.environment }}
+      AWS_S3_BUCKET_FRONTEND: ${{ needs.resolve.outputs.aws_s3_bucket_frontend }}
+      AWS_CLOUDFRONT_DISTRIBUTION_ID: ${{ needs.resolve.outputs.aws_cloudfront_distribution_id }}
+      WORK_DIR: "./services/example-frontend-react-spa"

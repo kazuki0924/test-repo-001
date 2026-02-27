@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Creates recommended GitHub Issue Types for GitHub Organizations
+# ---
+# 推奨のGitHub Issue Type群を作成する
+
+name: 601-orgs-issues-create-recommended-types
+
+run-name: orgs-issues-create-recommended-types
+
+on:
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  create-recommended-issue-types:
+    name: create-recommended-issue-types
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Authenticate with GitHub app
+        uses: actions/create-github-app-token@v2.2.1
+        id: app-token
+        with:
+          app-id: ${{ vars.GH_APP_PLATFORM_INSTALLATION_ACCESS_TOKEN_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PLATFORM_INSTALLATION_ACCESS_TOKEN_PRIVATE_KEY }}
+
+      # Defaults: "Feature", "Bug", "Task"
+
+      - name: Create 'Icebox' GitHub Issue Type
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_ORG: ${{ github.repository_owner }}
+          ISSUE_TYPE_NAME: Icebox
+          ISSUE_TYPE_DESCRIPTION: Places for putting ideas for future work
+          ISSUE_TYPE_COLOR: BLUE
+        run: bash ./scripts/bash/github/workflows/orgs_crud_issue_type.sh create
+
+      - name: Create 'Documentation' GitHub Issue Type
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_ORG: ${{ github.repository_owner }}
+          ISSUE_TYPE_NAME: Documentation
+          ISSUE_TYPE_DESCRIPTION: Documentation related tasks
+          ISSUE_TYPE_COLOR: GREEN
+        run: bash ./scripts/bash/github/workflows/orgs_crud_issue_type.sh create

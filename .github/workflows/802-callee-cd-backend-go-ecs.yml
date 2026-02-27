@@ -1,0 +1,237 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Builds and pushes golang app to ECR, then deploys to ECS via ecspresso
+# ---
+# golangアプリをビルドしてECRにプッシュし、ecspressoでECSにデプロイする
+
+name: 802-callee-cd-backend-go-ecs
+
+run-name: callee-cd-backend-go-ecs
+
+on:
+  workflow_call:
+    inputs:
+      AWS_ACCOUNT_ID:
+        description: AWS Account ID to use for the workflow
+        required: true
+        type: string
+      ENVIRONMENT:
+        description: Target environment/stage for the workflow (e.g., dev, stg, prod)
+        required: true
+        type: string
+      IMAGE_TAG:
+        description: Image tag to deploy (e.g., git commit SHA or SemVer tag)
+        required: true
+        type: string
+      WORK_DIR:
+        description: Working directory
+        required: true
+        type: string
+        default: "."
+      CONTEXT_DIR:
+        description: Context directory for Docker build (relative to WORK_DIR)
+        required: false
+        type: string
+        default: "."
+      DOCKERFILE_PATH:
+        description: Dockerfile path (relative to WORK_DIR)
+        required: false
+        type: string
+        default: "Dockerfile"
+
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  pull-requests: write
+  contents: read
+
+env:
+  # * NOTE: These are for suppressing warnings in the editor (They are overridden in the "Source tool versions" step):
+  ECSPRESSO_VERSION: noop
+
+jobs:
+  build-push:
+    name: build-push
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ECR_REPOSITORY: "${{ vars.SYSTEM_NAME }}-${{ inputs.ENVIRONMENT }}-ecs-backend"
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v6.0.2
+        with:
+          fetch-depth: 0
+
+      - name: Setup path
+        id: setup-path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        id: setup-tool-versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup golang
+        id: setup-go
+        uses: ./.github/actions/setup/go
+
+      - name: Setup Docker Buildx
+        id: setup-docker-buildx
+        uses: docker/setup-buildx-action@v3.12.0
+
+      - name: Configure AWS credentials
+        id: configure-aws-credentials
+        uses: aws-actions/configure-aws-credentials@v6.0.0
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: "arn:aws:iam::${{ inputs.AWS_ACCOUNT_ID }}:role/${{ vars.SYSTEM_NAME }}-${{ inputs.ENVIRONMENT }}-iam-role-github-actions"
+          role-session-name: "GitHubActions-${{ github.run_id }}"
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2.0.1
+
+      - name: Build and push Docker image
+        id: build-push
+        uses: docker/build-push-action@v6.19.2
+        with:
+          push: true
+          context: ${{ inputs.CONTEXT_DIR }}
+          file: ${{ inputs.DOCKERFILE_PATH }}
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ inputs.IMAGE_TAG }}
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: deploy
+    needs: [build-push]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ECR_REPOSITORY: "${{ vars.SYSTEM_NAME }}-${{ inputs.ENVIRONMENT }}-ecs-backend"
+      ECS_CLUSTER: "${{ vars.SYSTEM_NAME }}-${{ inputs.ENVIRONMENT }}-ecs-poc"
+      ECS_SERVICE: "${{ vars.SYSTEM_NAME }}-${{ inputs.ENVIRONMENT }}-ecs-backend"
+      EXECUTION_ROLE_ARN: "arn:aws:iam::${{ inputs.AWS_ACCOUNT_ID }}:role/${{ vars.SYSTEM_NAME }}-${{ inputs.ENVIRONMENT }}-iam-role-backend-execution"
+      TASK_ROLE_ARN: "arn:aws:iam::${{ inputs.AWS_ACCOUNT_ID }}:role/${{ vars.SYSTEM_NAME }}-${{ inputs.ENVIRONMENT }}-iam-role-backend-task"
+    steps:
+      - name: Checkout
+        id: checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        id: setup-path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        id: setup-tool-versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Configure AWS credentials
+        id: configure-aws-credentials
+        uses: aws-actions/configure-aws-credentials@v6.0.0
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: "arn:aws:iam::${{ inputs.AWS_ACCOUNT_ID }}:role/${{ vars.SYSTEM_NAME }}-${{ inputs.ENVIRONMENT }}-iam-role-github-actions"
+          role-session-name: "GitHubActions-${{ github.run_id }}"
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2.0.1
+
+      - name: Cache ecspresso
+        id: cache-ecspresso
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.local/bin/ecspresso
+          key: ${{ runner.os }}-ecspresso-${{ env.ECSPRESSO_VERSION }}
+
+      - name: Install ecspresso
+        if: steps.cache-ecspresso.outputs.cache-hit != 'true'
+        env:
+          ECSPRESSO_VERSION: ${{ env.ECSPRESSO_VERSION }}
+        run: |
+          BINARY_NAME="ecspresso"
+          REPOSITORY_NAME="kayac/ecspresso"
+          TAG_NAME="v${ECSPRESSO_VERSION}"
+          TARGETARCH="$(dpkg --print-architecture)"
+          RELEASE_FILE_NAME="${BINARY_NAME}_${ECSPRESSO_VERSION}_linux_${TARGETARCH}.tar.gz"
+          wget --progress=dot:giga "https://github.com/${REPOSITORY_NAME}/releases/download/${TAG_NAME}/${RELEASE_FILE_NAME}"
+          tar -zxvf "${RELEASE_FILE_NAME}"
+          install -v -m 0755 "${BINARY_NAME}" ~/.local/bin
+          rm -f "${RELEASE_FILE_NAME}"
+
+      - name: Verify ecspresso installation
+        id: verify-ecspresso
+        run: |
+          ecspresso version
+
+      - name: Deploy to ECS with ecspresso
+        id: deploy-ecs
+        env:
+          IMAGE_URI: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ inputs.IMAGE_TAG }}
+        working-directory: "${{ inputs.WORK_DIR }}"
+        run: |
+          set -o pipefail
+
+          # Command execution
+          echo "Deploying image: ${IMAGE_URI}"
+
+          ecspresso deploy \
+            --config ecspresso.yml \
+            2>&1 | tee ./output.log
+
+          # Capture the exit code
+          EXIT_CODE="${PIPESTATUS[0]}"
+
+          # Capture the output
+          RESULTS="$(cat ./output.log)"
+
+          # If output is empty, set default message
+          if [[ -z "${RESULTS}" ]]; then
+            RESULTS="Success."
+          fi
+
+          # Set the output to the GitHub Actions output variable
+          {
+            echo "RESULTS<<EOF"
+            echo "${RESULTS}"
+            echo "EOF"
+          } >> "${GITHUB_OUTPUT}"
+
+          exit "${EXIT_CODE}"
+
+      - name: Verify deployment
+        id: verify-deployment
+        env:
+          IMAGE_URI: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ inputs.IMAGE_TAG }}
+        working-directory: "${{ inputs.WORK_DIR }}"
+        run: |
+          ecspresso verify --config ecspresso.yml
+
+      - name: Initialize GitHub Actions Job Summary
+        if: ${{ always() }}
+        uses: ./.github/actions/job-summary/init
+
+      - name: Add Job Summary
+        if: ${{ always() }}
+        uses: ./.github/actions/job-summary/append
+        with:
+          HEADING: "Deploy backend golang to ECS (${{ inputs.ENVIRONMENT }})"
+          OUTPUT: ${{ steps.deploy-ecs.outputs.results }}
+          COLLAPSE: "true"
+
+      - name: Add Job Summary badge to the PR
+        if: ${{ always() && github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_OWNER: ${{ github.repository_owner }}
+          GITHUB_REPO_NAME: ${{ github.event.repository.name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash ./scripts/bash/github/workflows/pr_body_add_job_summary_badge.sh

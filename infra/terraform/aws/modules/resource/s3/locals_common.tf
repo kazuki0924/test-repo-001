@@ -1,0 +1,1 @@
+../../../../shared/locals_common.tf

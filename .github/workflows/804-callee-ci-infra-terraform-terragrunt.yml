@@ -1,0 +1,287 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Runs Terraform/Terragrunt CI checks and outputs plan results
+# ---
+# Terraform/TerragruntのCIチェック後、plan結果を出力する
+
+name: 804-callee-ci-infra-terraform-terragrunt
+
+run-name: callee-ci-infra-terraform-terragrunt
+
+on:
+  workflow_call:
+    inputs:
+      AWS_ACCOUNT_ID:
+        description: AWS Account ID to use for the workflow
+        required: true
+        type: string
+      ENVIRONMENT:
+        description: Target environment/stage for the workflow (e.g., dev, stg, prod)
+        required: true
+        type: string
+      PLAN_ONLY:
+        description: Whether to run plans only
+        required: false
+        type: boolean
+        default: false
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  pull-requests: write
+  contents: read
+
+env:
+  # * NOTE: These are for suppressing warnings in the editor(They are overridden in the "Source tool versions" step):
+  TFLINT_VERSION: noop
+  TRIVY_VERSION: noop
+  TG_NON_INTERACTIVE: 1
+  TG_STRICT_MODE: 1
+  TG_PROVIDER_CACHE: 1
+  TG_CACHE_DIR: ~/.terragrunt-provider-cache
+
+jobs:
+  terraform-ci:
+    name: terraform-ci
+    if: ${{ !inputs.PLAN_ONLY }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup terraform/terragrunt
+        uses: ./.github/actions/setup/terragrunt
+
+      - name: Setup AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.0.0
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: "arn:aws:iam::${{ inputs.AWS_ACCOUNT_ID }}:role/${{ vars.SYSTEM_NAME }}-${{ inputs.ENVIRONMENT }}-iam-role-github-actions"
+          role-session-name: "GitHubActions-${{ github.run_id }}"
+
+      - name: Terragrunt hcl fmt
+        working-directory: infra/terraform
+        run: |
+          terragrunt hcl fmt --check --diff
+
+      - name: Terragrunt hcl validate
+        working-directory: infra/terraform
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          terragrunt hcl validate
+
+      - name: Terragrunt hcl validate inputs
+        working-directory: infra/terraform
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          terragrunt hcl validate --inputs
+
+      - name: Cache Terragrunt provider cache
+        id: terragrunt-provider-cache
+        uses: actions/cache@v5.0.3
+        with:
+          path: ${{ env.TG_CACHE_DIR }}
+          key: ${{ runner.os }}-terragrunt-provider-cache-${{ hashFiles('.env.tool-versions') }}
+
+      - name: terragrunt run fmt --all
+        working-directory: infra/terraform
+        run: |
+          terragrunt run fmt --all
+
+      - name: terragrunt run validate --all
+        working-directory: infra/terraform
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          terragrunt run validate --all
+
+      - name: terragrunt run test --all
+        working-directory: infra/terraform
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          terragrunt run test --all
+
+  tflint:
+    name: tflint
+    if: ${{ !inputs.PLAN_ONLY }}
+    needs: [terraform-ci]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Cache TFLint
+        id: cache-tflint
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.local/bin/tflint
+          key: ${{ runner.os }}-tflint-${{ env.TFLINT_VERSION }}
+
+      - name: Install TFLint
+        if: steps.cache-tflint.outputs.cache-hit != 'true'
+        env:
+          TFLINT_VERSION: ${{ env.TFLINT_VERSION }}
+        run: |
+          BINARY_NAME="tflint"
+          REPOSITORY_NAME="terraform-linters/tflint"
+          TAG_NAME="v${TFLINT_VERSION}"
+          TARGETARCH="$(dpkg --print-architecture)"
+          RELEASE_FILE_NAME_WO_EXTENSION="${BINARY_NAME}_linux_${TARGETARCH}"
+          RELEASE_FILE_NAME="${RELEASE_FILE_NAME_WO_EXTENSION}.zip"
+          wget --progress=dot:giga "https://github.com/${REPOSITORY_NAME}/releases/download/${TAG_NAME}/${RELEASE_FILE_NAME}"
+          unzip "${RELEASE_FILE_NAME}"
+          install -v -m 0755 "${BINARY_NAME}" ~/.local/bin
+
+      - name: Run TFLint
+        run: |
+          tflint --recursive --format compact
+
+  trivy:
+    name: trivy
+    if: ${{ !inputs.PLAN_ONLY }}
+    needs: [terraform-ci]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Cache Trivy
+        id: cache-trivy
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.local/bin/trivy
+          key: ${{ runner.os }}-trivy-${{ env.TRIVY_VERSION }}
+
+      - name: Install Trivy
+        if: steps.cache-trivy.outputs.cache-hit != 'true'
+        env:
+          TRIVY_VERSION: ${{ env.TRIVY_VERSION }}
+        run: |
+          BINARY_NAME="trivy"
+          REPOSITORY_NAME="aquasecurity/trivy"
+          TAG_NAME="v${TRIVY_VERSION}"
+          TARGETARCH="$(dpkg --print-architecture)"
+          if [[ "${TARGETARCH}" == "amd64" ]]; then TARGETARCH="64bit"; elif [[ "${TARGETARCH}" == "arm64" ]]; then TARGETARCH="ARM64"; fi
+          RELEASE_FILE_NAME_WO_EXTENSION="${BINARY_NAME}_${TRIVY_VERSION}_Linux-${TARGETARCH}"
+          RELEASE_FILE_NAME="${RELEASE_FILE_NAME_WO_EXTENSION}.tar.gz"
+          wget --progress=dot:giga "https://github.com/${REPOSITORY_NAME}/releases/download/${TAG_NAME}/${RELEASE_FILE_NAME}"
+          tar -zxvf "${RELEASE_FILE_NAME}"
+          install -v -m 0755 "${BINARY_NAME}" ~/.local/bin
+
+      - name: Run Trivy for IaC scan
+        run: |
+          trivy config .
+
+  terragrunt-run-plan-all:
+    name: terragrunt-run-plan-all
+    needs: [tflint, trivy]
+    if: ${{ always() && (needs.tflint.result == 'success' || needs.tflint.result == 'skipped') && (needs.trivy.result == 'success' || needs.trivy.result == 'skipped') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup terraform/terragrunt
+        uses: ./.github/actions/setup/terragrunt
+
+      - name: Setup AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.0.0
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: "arn:aws:iam::${{ inputs.AWS_ACCOUNT_ID }}:role/${{ vars.SYSTEM_NAME }}-${{ inputs.ENVIRONMENT }}-iam-role-github-actions"
+          role-session-name: "GitHubActions-${{ github.run_id }}"
+
+      - name: Initialize GitHub Actions Job Summary
+        uses: ./.github/actions/job-summary/init
+
+      - name: Terragrunt run plan --all
+        id: terragrunt-run-plan-all
+        working-directory: infra/terraform
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+
+          # Command execution
+          terragrunt run plan --all --queue-include-dir "**/environments/${{ inputs.ENVIRONMENT }}/**" 2>&1 | tee ./output.log
+
+          # Capture the exit code
+          EXIT_CODE="${PIPESTATUS[0]}"
+
+          # Capture the output
+          RESULTS="$(cat ./output.log)"
+
+          # If output is empty, set default message
+          if [[ -z "${RESULTS}" ]]; then
+            RESULTS="Success."
+          fi
+
+          # Set the output to the GitHub Actions output variable
+          {
+            echo "RESULTS<<EOF"
+            echo "${RESULTS}"
+            echo "EOF"
+          } >>"${GITHUB_OUTPUT}"
+
+          exit "${EXIT_CODE}"
+
+      - name: Initialize GitHub Actions Job Summary
+        if: ${{ always() }}
+        uses: ./.github/actions/job-summary/init
+
+      - name: Add Job Summary
+        if: ${{ always() }}
+        uses: ./.github/actions/job-summary/append
+        with:
+          HEADING: terragrunt run plan --all
+          OUTPUT: ${{ steps.terragrunt-run-plan-all.outputs.results }}
+          COLLAPSE: "true"
+
+      - name: Add Job Summary badge to the PR
+        if: ${{ always() && github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_OWNER: ${{ github.repository_owner }}
+          GITHUB_REPO_NAME: ${{ github.event.repository.name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash ./scripts/bash/github/workflows/pr_body_add_job_summary_badge.sh

@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-action.json
+
+# refs:
+# - composite actions:
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions
+#   - https://docs.github.com/en/actions/sharing-automations/creating-actions/creating-a-composite-action
+
+name: job-summary-init
+
+description: |
+  Initialize GitHub Actions Job Summary
+  ---
+  ジョブサマリーの初期化を行う
+
+runs:
+  using: composite
+  steps:
+    - name: Initialize GitHub Actions Job Summary
+      shell: bash
+      env:
+        GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
+        WORKFLOW_NAME: ${{ github.workflow }}
+      run: |
+        tee << EOF >> "${GITHUB_STEP_SUMMARY}"
+        # ${WORKFLOW_NAME} Job Summary
+        EOF

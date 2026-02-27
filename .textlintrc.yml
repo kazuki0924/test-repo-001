@@ -1,0 +1,14 @@
+# refs:
+# - Docs:
+#   - Configuring textlint: https://textlint.org/docs/configuring
+#   - 弁護士ドットコムで使われているtextlintプリセット: https://github.com/bengo4/textlint-rule-preset-bengo4
+
+# Written for: TEXTLINT_VERSION="15.5.1"
+
+rules:
+  preset-bengo4:
+    sentence-length: false
+    # eslint-disable-next-line yml/key-name-casing
+    "@textlint-rule/no-unmatched-pair": false
+filters:
+  comments: true

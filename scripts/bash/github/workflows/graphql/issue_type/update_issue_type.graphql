@@ -1,0 +1,12 @@
+mutation UpdateIssueType($issueTypeId: ID!, $description: String!, $color: IssueTypeColor!, $isEnabled: Boolean!) {
+  updateIssueType(
+    input: { issueTypeId: $issueTypeId, description: $description, color: $color, isEnabled: $isEnabled }
+  ) {
+    issueType {
+      id
+      name
+      description
+      color
+    }
+  }
+}

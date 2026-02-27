@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Caller workflow for backend CD. Detailed steps are in the callee workflow.
+# ---
+# バックエンドCDの呼び出し元ワークフロー。詳細は呼び出し先のワークフローを参照
+
+name: 008-cd-backend-go-prod
+
+run-name: cd-backend-go-prod
+
+on:
+  push:
+    tags:
+      # SemVer. e.g. v0.1.0
+      - "v[0-9]*.[0-9]*.[0-9]*"
+
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  # TODO:
+  # - GitHub Apps経由でgit tagが作成された場合にのみ実行されるようにする(現状はpushされたタグがSemVerに沿っていれば実行される)
+  # - GitHub Environment機能を使ってprod環境へのワークフローの実行にApproveの押下を必要とさせる
+  cd-backend:
+    name: cd-backend
+    uses: ./.github/workflows/802-callee-cd-backend-go-ecs.yml
+    with:
+      AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID_PROD }}
+      ENVIRONMENT: prod
+      # git tag作成、またはgit tagを指定した上でのworkflow_dispatchがトリガーの場合、SemVerが渡される
+      # workflow_dispatchでブランチが指定された場合、github.ref_nameはブランチ名になるため、IMAGE_TAGにはgit commit SHAを渡す
+      IMAGE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}

@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# CI checks for JSON and JSONC files
+# ---
+# JSON、JSONCファイルのCIチェック
+
+name: 405-ci-json
+
+run-name: ci-json
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - stg
+      - prod
+    paths:
+      - "**/*.json"
+      - "**/*.jsonc"
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+jobs:
+  ci-json:
+    name: ci-json
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup pnpm
+        uses: ./.github/actions/setup/pnpm
+
+      - name: Setup node
+        uses: ./.github/actions/setup/node
+
+      - name: Install biome
+        run: |
+          pnpm add --global "@biomejs/biome@${BIOME_VERSION}"
+
+      - name: Check files with biome
+        run: |
+          biome check .

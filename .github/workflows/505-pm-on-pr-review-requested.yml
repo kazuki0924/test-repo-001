@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Automation for when a review is requested on a PR
+# ---
+# PRレビュー依頼をトリガーに実行されるワークフロー
+
+name: 505-pm-on-pr-review-requested
+
+run-name: pm-on-pr-review-requested
+
+# This workflow runs in two scenarios:
+# 1. When a reviewer is set but the PR is not a draft
+# 2. When a PR becomes review_ready and has at least one reviewer set
+on:
+  pull_request:
+    types:
+      - review_requested
+      - ready_for_review
+
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: PR number
+        required: true
+        type: number
+        default: 1
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  pull-requests: write
+  contents: read
+
+env:
+  BRANCH_NAME: ${{ github.head_ref }}
+
+jobs:
+  pr-review-requested:
+    name: pr-review-requested
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: >
+      (github.event.action == 'review_requested' && !github.event.pull_request.draft) ||
+      (github.event.action == 'ready_for_review' && github.event.pull_request.requested_reviewers[0] != null)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Authenticate with GitHub App
+        uses: actions/create-github-app-token@v2.2.1
+        id: app-token
+        with:
+          app-id: ${{ vars.GH_APP_PLATFORM_INSTALLATION_ACCESS_TOKEN_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PLATFORM_INSTALLATION_ACCESS_TOKEN_PRIVATE_KEY }}
+
+      - name: Extract and set ISSUE_NUMBER from branch name
+        env:
+          BRANCH_NAME: ${{ env.BRANCH_NAME }}
+        run: bash ./scripts/bash/github/actions/extract_issue_number_from_branch_name.sh
+
+      - name: Extract and set GH_ORG and GH_REPO_NAME from "owner/repo" string
+        env:
+          OWNER_REPO: ${{ github.repository }}
+        run: bash ./scripts/bash/github/actions/set_owner_repo_vars.sh
+
+      # GitHub Project Itemとリンクされたbranchから作られたPRでレビュー依頼が行われたら'In Review'に更新する
+      - name: Update project status to 'In Review'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_ORG: ${{ env.GH_ORG }}
+          GH_REPO_NAME: ${{ env.GH_REPO_NAME }}
+          ISSUE_NUMBER: ${{ env.ISSUE_NUMBER }}
+          PROJECT_ITEM_STATUS: In Review
+        run: bash ./scripts/bash/github/workflows/projects_update_status.sh
+
+      # PRの変更ファイルに応じてlabelsを付与する
+      - name: Label PRs
+        uses: actions/labeler@v6.0.1
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          configuration-path: .github/pr-labeler.yml
+          sync-labels: false # Changed from true to false to prevent creation of new labels

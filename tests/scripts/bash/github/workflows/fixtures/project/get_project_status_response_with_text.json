@@ -1,0 +1,18 @@
+[
+  {
+    "data": {
+      "node": {
+        "project": {
+          "fields": {
+            "nodes": [
+              {
+                "id": "PVTF_text1",
+                "name": "Notes"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+]

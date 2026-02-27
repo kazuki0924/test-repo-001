@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# CI checks for TOML files
+# ---
+# TOMLファイルのCIチェック
+
+name: 407-ci-toml
+
+run-name: ci-toml
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - stg
+      - prod
+    paths:
+      - "**/*.toml"
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+env:
+  # * NOTE: These are for suppressing warnings in the editor(They are overridden in the "Source tool versions" step):
+  TAPLO_VERSION: noop
+
+jobs:
+  ci-toml:
+    name: ci-toml
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup pnpm
+        uses: ./.github/actions/setup/pnpm
+
+      - name: Setup node
+        uses: ./.github/actions/setup/node
+
+      - name: Cache taplo
+        id: cache-taplo
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.local/bin/taplo
+          key: ${{ runner.os }}-taplo-${{ env.TAPLO_VERSION }}
+
+      - name: Install Taplo
+        if: steps.cache-taplo.outputs.cache-hit != 'true'
+        env:
+          TAPLO_VERSION: ${{ env.TAPLO_VERSION }}
+        run: |
+          BINARY_NAME="taplo"
+          REPOSITORY_NAME="tamasfe/taplo"
+          TAG_NAME="${TAPLO_VERSION}"
+          TARGETARCH="$(arch)"
+          RELEASE_FILE_NAME_WO_EXTENSION="${BINARY_NAME}-full-linux-${TARGETARCH}"
+          RELEASE_FILE_NAME="${RELEASE_FILE_NAME_WO_EXTENSION}.gz"
+          wget --progress=dot:giga "https://github.com/${REPOSITORY_NAME}/releases/download/${TAG_NAME}/${RELEASE_FILE_NAME}"
+          gunzip -c "${RELEASE_FILE_NAME}" > "${BINARY_NAME}"
+          install -v -m 0755 "${BINARY_NAME}" ~/.local/bin
+
+      - name: Check TOML formatting
+        run: |
+          shopt -s nullglob dotglob globstar
+          taplo format --check ./**/*.toml
+
+      - name: Lint TOML files
+        run: |
+          shopt -s nullglob dotglob globstar
+          taplo lint ./**/*.toml

@@ -1,0 +1,15 @@
+module "ops" {
+  source = "../../../modules/ops"
+
+  common  = var.common
+  secrets = var.secrets
+  is_ci   = var.is_ci
+  is_test = var.is_test
+
+  iam_password_policy = var.iam_password_policy
+  iam_mfa             = var.iam_mfa
+  cloudtrail          = var.cloudtrail
+  config              = var.config
+  guardduty           = var.guardduty
+  billing             = var.billing
+}

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Caller workflow for Terraform/Terragrunt CI
+# ---
+# Terraform/Terragrunt CIの呼び出し元
+
+name: 302-ci-terraform-stg
+
+run-name: ci-terraform-stg
+
+on:
+  pull_request:
+    branches:
+      - stg
+    paths:
+      - "infra/terraform/**/*.tf"
+      - "infra/terraform/**/*.tfvars"
+      - "infra/terraform/**/*.tftpl"
+      - "infra/terraform/**/*.hcl"
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+
+  workflow_dispatch:
+    inputs:
+      PLAN_ONLY:
+        description: Whether to run plan only
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  id-token: write
+  pull-requests: write
+  contents: read
+
+jobs:
+  ci-terraform:
+    name: ci-terraform
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    uses: ./.github/workflows/804-callee-ci-infra-terraform-terragrunt.yml
+    with:
+      AWS_ACCOUNT_ID: "${{ vars[format('AWS_ACCOUNT_ID_{0}', github.base_ref || github.ref_name)] }}"
+      ENVIRONMENT: ${{ github.base_ref || github.ref_name }}
+      PLAN_ONLY: ${{ inputs.PLAN_ONLY || false }}
+    secrets: inherit

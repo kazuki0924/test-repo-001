@@ -1,0 +1,955 @@
+# yaml-language-server: $schema=https://golangci-lint.run/jsonschema/golangci.v2.jsonschema.json
+
+# refs:
+# - Docs:
+#   - Configuration File: https://golangci-lint.run/docs/configuration/file/
+#   - Linters: https://golangci-lint.run/docs/linters/
+#   - Exclusions: https://golangci-lint.run/docs/configuration/exclusions/
+
+# Written for: GOLANGCI_LINT_VERSION="2.9.0"
+
+version: "2"
+
+run:
+  # Maximum time to run all linters
+  # default: 5m
+  timeout: 10m
+
+  # Determine the path mode for relative paths in output
+  # Options: gomod, gitroot, cfg, wd
+  # default: wd
+  relative-path-mode: gomod
+
+  # Include test files in linting
+  # default: true
+  tests: true
+
+  # How to download modules: readonly prevents accidental module changes
+  # Options: readonly, vendor, mod
+  modules-download-mode: readonly
+
+  # Allow multiple golangci-lint instances to run at once (uses file locking for cache)
+  # default: false
+  allow-parallel-runners: true
+
+output:
+  formats:
+    text:
+      # Write output to stdout
+      path: stdout
+
+      # Print the linter name in the output line
+      # default: true
+      print-linter-name: true
+
+      # Print the source line in the output
+      # default: true
+      print-issued-lines: true
+
+      # Use colored output
+      # default: true
+      colors: true
+
+  # Sort results for deterministic output
+  sort-order:
+    - linter
+    - severity
+    - file
+
+  # Print linter statistics at the end
+  # default: true
+  show-stats: true
+
+severity:
+  # Default severity for all linters
+  default: error
+
+  rules:
+    # Complexity and style linters produce warnings instead of errors
+    - linters: [dupl, godox, funlen, gocognit, gocyclo, cyclop]
+      severity: warning
+issues:
+  # Maximum count of issues with the same text; 0 = unlimited
+  # default: 50
+  max-issues-per-linter: 0
+
+  # Maximum count of issues with the same text per linter; 0 = unlimited
+  # default: 3
+  max-same-issues: 0
+
+  # Show multiple issues per line for maximum strictness
+  # default: true
+  uniq-by-line: false
+
+formatters:
+  enable:
+    - gofumpt    # A stricter gofmt
+    - goimports  # Fixes imports and formats code in gofmt style
+    - golines    # Fixes long lines
+
+  settings:
+    # goimports - In addition to fixing imports, formats code in gofmt style
+    goimports:
+      # Put imports beginning with prefix after 3rd-party packages; comma-separated list
+      local-prefixes:
+        - github.com/your-org/your-project  # CHANGE THIS to your Go module path
+
+    # golines - A golang formatter that fixes long lines
+    golines:
+      # Maximum line length
+      # default: 100
+      max-len: 120
+
+    # gofumpt - A stricter gofmt
+    gofumpt:
+      # Enable extra rules beyond gofmt
+      # default: false
+      extra-rules: true
+
+  exclusions:
+    # How to handle generated files for formatters
+    # default: strict
+    generated: lax
+
+    paths:
+      - "third_party$"
+      - "vendor$"
+
+linters:
+  # Enable all available linters as the starting point
+  # Options: standard, all, none, fast
+  # default: standard
+  default: all
+
+  disable:
+    # --- Conflicts and redundancies ---
+    - gomodguard        # depguard is more powerful and covers the same use case
+    - forcetypeassert   # errcheck covers this with check-type-assertions: true
+
+    # --- Domain-specific (enable if relevant to your project) ---
+    - arangolint        # ArangoDB-specific linter; only enable for ArangoDB projects
+    - gosmopolitan      # i18n/l10n anti-pattern detector; only enable for i18n projects
+
+    # --- Deprecated ---
+    - wsl               # Deprecated: use wsl_v5 instead
+
+  settings:
+    # =======================================================================
+    # Complexity (strict thresholds)
+    # =======================================================================
+
+    # cyclop - Checks function and package cyclomatic complexity
+    cyclop:
+      # Maximum function complexity
+      # default: 10
+      max-complexity: 10
+
+      # Maximum average package complexity
+      # default: 0.0 (disabled)
+      package-average: 5.0
+
+    # gocyclo - Computes and checks the cyclomatic complexity of functions
+    gocyclo:
+      # Minimal code complexity to report
+      # default: 30
+      min-complexity: 10
+
+    # gocognit - Computes and checks the cognitive complexity of functions
+    gocognit:
+      # Minimal code complexity to report
+      # default: 30
+      min-complexity: 15
+
+    # funlen - Checks for long functions
+    funlen:
+      # Maximum number of lines per function
+      # default: 60
+      lines: 60
+
+      # Maximum number of statements per function
+      # default: 40
+      statements: 40
+
+      # Whether to ignore comments when counting lines
+      # default: false
+      ignore-comments: true
+
+    # nestif - Reports deeply nested if statements
+    nestif:
+      # Minimal complexity of if statements to report
+      # default: 5
+      min-complexity: 3
+
+    # maintidx - Measures the maintainability index of each function
+    maintidx:
+      # Show functions with maintainability index lower than this value
+      # default: 20
+      under: 20
+
+    # =======================================================================
+    # Error handling (maximum strictness)
+    # =======================================================================
+
+    # errcheck - Checks for unchecked errors in Go code
+    errcheck:
+      # Report about not checking of errors in type assertions: `a := b.(MyStruct)`
+      # default: false
+      check-type-assertions: true
+
+      # Report about assignment of errors to blank identifier: `num, _ := strconv.Atoi(numStr)`
+      # default: false
+      check-blank: true
+
+    # errorlint - Find code that can cause problems with error wrapping (Go 1.13+)
+    errorlint:
+      # Check whether fmt.Errorf uses the %w verb for formatting errors
+      # default: true
+      errorf: true
+
+      # Check whether fmt.Errorf uses the %w verb for multiple errors (Go 1.20+)
+      # default: true
+      errorf-multi: true
+
+      # Check for plain type assertions and type switches of error
+      # default: true
+      asserts: true
+
+      # Check for plain error comparisons
+      # default: true
+      comparison: true
+
+    # wrapcheck - Checks that errors returned from external packages are wrapped
+    # wrapcheck:
+      # No function signatures to ignore — enforce wrapping everywhere
+
+    # =======================================================================
+    # Static analysis
+    # =======================================================================
+
+    # govet - Vet examines Go source code and reports suspicious constructs
+    govet:
+      # Enable all analyzers
+      # default: false
+      enable-all: true
+
+      disable:
+        - fieldalignment  # Too noisy; struct field ordering for alignment is rarely worth the churn
+
+      settings:
+        shadow:
+          # Report all shadowed variables, not just those that are used later
+          # default: false
+          strict: true
+
+    # staticcheck - The set of rules from staticcheck
+    staticcheck:
+      checks:
+        - all
+        - "-ST1000"  # Disable: Package comments style (too opinionated)
+        - "-ST1016"  # Disable: Receiver naming convention (too opinionated)
+
+    # revive - Fast, configurable, extensible, flexible linter for Go
+    revive:
+      severity: warning
+
+      # Minimum confidence for a failing linter issue
+      # default: 0.8
+      confidence: 0.8
+
+      # Enable all available rules as a starting point
+      # default: false
+      enable-all-rules: true
+
+      rules:
+        # --- Disabled: handled by dedicated linters ---
+        - name: line-length-limit
+          disabled: true  # Handled by golines formatter
+        - name: add-constant
+          disabled: true  # Handled by mnd/goconst
+        - name: cognitive-complexity
+          disabled: true  # Handled by gocognit
+        - name: cyclomatic
+          disabled: true  # Handled by cyclop
+        - name: function-length
+          disabled: true  # Handled by funlen
+
+        # --- Disabled: too restrictive or project-specific ---
+        - name: max-public-structs
+          disabled: true  # Overly restrictive for most projects
+        - name: file-header
+          disabled: true  # Use goheader if file headers are needed
+        - name: banned-characters
+          disabled: true  # No banned characters by default
+
+        # --- Configured rules ---
+        - name: argument-limit
+          arguments: [5]  # Maximum number of function arguments
+        - name: function-result-limit
+          arguments: [3]  # Maximum number of function return values
+        - name: unhandled-error
+          arguments:       # Functions whose errors can be safely ignored
+            - "fmt.Fprint"
+            - "fmt.Fprintf"
+            - "fmt.Fprintln"
+            - "fmt.Print"
+            - "fmt.Printf"
+            - "fmt.Println"
+
+    # gocritic - Provides diagnostics that check for bugs, performance and style issues
+    gocritic:
+      settings:
+        captLocal:
+          # Whether to restrict the checker to parameters only
+          # default: true
+          paramsOnly: false
+
+        underef:
+          # Whether to skip (*x).method() calls where x is a pointer receiver
+          # default: true
+          skipRecvDeref: false
+
+        hugeParam:
+          # Size in bytes above which a parameter is considered huge
+          # default: 80
+          sizeThreshold: 80
+
+        rangeExprCopy:
+          # Size in bytes above which a range expression copy is flagged
+          # default: 512
+          sizeThreshold: 512
+
+        rangeValCopy:
+          # Size in bytes above which a range value copy is flagged
+          # default: 128
+          sizeThreshold: 128
+
+        tooManyResultsChecker:
+          # Maximum number of results
+          # default: 5
+          maxResults: 3
+
+        truncateCmp:
+          # Whether to skip arch-dependent type sizes
+          # default: true
+          skipArchDependent: false
+
+        unnamedResult:
+          # Whether to check exported functions
+          # default: false
+          checkExported: true
+
+    # =======================================================================
+    # Security
+    # =======================================================================
+
+    # gosec - Inspects source code for security problems
+    gosec:
+      # Filter by severity of findings: low, medium, high
+      # default: low
+      severity: medium
+
+      # Filter by confidence of findings: low, medium, high
+      # default: low
+      confidence: medium
+
+      config:
+        global:
+          # Do not honor #nosec annotations — enforce all security checks
+          # default: false
+          nosec: false
+
+          # Enable audit mode: turns on additional checks
+          # default: false
+          audit: true
+
+    # =======================================================================
+    # Exhaustiveness
+    # =======================================================================
+
+    # exhaustive - Check exhaustiveness of enum switch statements and map literals
+    exhaustive:
+      # Which constructs to check for exhaustiveness
+      check:
+        - switch
+        - map
+
+      # Whether a default case in a switch satisfies exhaustiveness
+      # default: false
+      default-signifies-exhaustive: false
+
+      # Whether a default case is always required in switch statements
+      # default: false
+      default-case-required: true
+
+    # exhaustruct - Checks if all structure fields are initialized
+    exhaustruct:
+      # Types to exclude from the check (regex patterns)
+      exclude:
+        - "^net/http\\.Client$"
+        - "^net/http\\.Cookie$"
+        - "^net/http\\.Request$"
+        - "^net/http\\.Response$"
+        - "^net/http\\.Server$"
+        - "^net/http\\.Transport$"
+        - "^net/url\\.URL$"
+        - "^os/exec\\.Cmd$"
+        - "^reflect\\.StructField$"
+
+    # =======================================================================
+    # Magic numbers & constants
+    # =======================================================================
+
+    # mnd - An analyzer to detect magic numbers
+    mnd:
+      # Functions that are allowed to have magic numbers as arguments
+      ignored-functions:
+        - args.Error
+        - flag.Arg
+        - flag.Duration.*
+        - flag.Float.*
+        - flag.Int.*
+        - flag.Uint.*
+        - os.Chmod
+        - os.Mkdir.*
+        - os.OpenFile
+        - os.WriteFile
+        - strconv.FormatFloat
+        - strconv.FormatInt
+        - strconv.FormatUint
+        - strconv.ParseFloat
+        - strconv.ParseInt
+        - strconv.ParseUint
+
+    # goconst - Finds repeated strings that could be replaced by a constant
+    goconst:
+      # Minimum length of string constant
+      # default: 3
+      min-len: 3
+
+      # Minimum number of occurrences to trigger
+      # default: 3
+      min-occurrences: 3
+
+      # Look for existing constants matching the value
+      # default: true
+      match-constant: true
+
+      # Search also for duplicated numbers
+      # default: false
+      numbers: true
+
+      # Search for duplicate values across functions
+      # default: true
+      find-duplicates: true
+
+    # dupl - Detects duplicate fragments of code
+    dupl:
+      # Minimum count of tokens before triggering
+      # default: 150
+      threshold: 100
+
+    # =======================================================================
+    # Naming & style
+    # =======================================================================
+
+    # nakedret - Checks functions with naked returns are not longer than a maximum size
+    nakedret:
+      # Maximum number of lines in a function with naked returns; 0 = forbid everywhere
+      # default: 5
+      max-func-lines: 0
+
+    # nonamedreturns - Reports all named returns
+    nonamedreturns:
+      # Report named returns in error defers
+      # default: false
+      report-error-in-defer: true
+
+    # nolintlint - Reports ill-formed or insufficient nolint directives
+    nolintlint:
+      # Require an explanation for nolint directives
+      # default: false
+      require-explanation: true
+
+      # Require nolint directives to mention specific linters
+      # default: false
+      require-specific: true
+
+      # Linters that don't require an explanation even when require-explanation is true
+      allow-no-explanation: [funlen, gocognit, lll]
+
+    # predeclared - Find code that shadows one of Go's predeclared identifiers
+    predeclared:
+      # Include method names and field names in the check
+      # default: false
+      qualified-name: true
+
+    # varnamelen - Checks that the length of a variable's name matches its scope
+    varnamelen:
+      # Minimum name length
+      # default: 3
+      min-name-length: 2
+
+      # Short names to always allow regardless of scope
+      ignore-names: [err, id, ok, db, tx, wg, mu, ip, io, fs, fn]
+
+      # Allow short names for type assertion ok values
+      # default: false
+      ignore-type-assert-ok: true
+
+      # Allow short names for map index ok values
+      # default: false
+      ignore-map-index-ok: true
+
+      # Allow short names for channel receive ok values
+      # default: false
+      ignore-chan-recv-ok: true
+
+      # Variable declarations to always allow (name + type pairs)
+      ignore-decls:
+        - c echo.Context
+        - t testing.T
+        - b testing.B
+        - f testing.F
+        - e error
+        - i int
+        - w http.ResponseWriter
+        - r *http.Request
+        - T any
+
+    # godot - Check if comments end in a period
+    godot:
+      # Require a period at the end of comments
+      # default: true
+      period: true
+
+      # Require capital letter at the start of comments
+      # default: false
+      capital: false
+
+    # misspell - Finds commonly misspelled English words
+    misspell:
+      # Locale to use for spell checking
+      locale: US
+
+    # =======================================================================
+    # Interfaces
+    # =======================================================================
+
+    # interfacebloat - Checks the number of methods inside an interface
+    interfacebloat:
+      # Maximum number of methods allowed in an interface
+      # default: 10
+      max: 5
+
+    # ireturn - Accept Interfaces, Return Concrete Types
+    ireturn:
+      # Allow these interface return types
+      # default: [anon, error, empty, stdlib, generic]
+      allow: [anon, error, empty, stdlib, generic]
+
+    # iface - Detect the incorrect use of interfaces
+    iface:
+      # Which analyzers to enable
+      enable: [identical, unused, opaque]
+
+    # =======================================================================
+    # Logging
+    # =======================================================================
+
+    # sloglint - Ensure consistent code style when using log/slog
+    sloglint:
+      # Enforce not using global loggers: "all" checks for both default and package-level
+      # default: "" (disabled)
+      no-global: all
+
+      # Enforce context handling: "scope" requires context in scope to be passed
+      # default: "" (disabled)
+      context: scope
+
+    # loggercheck - Checks key value pairs for common logger libraries
+    loggercheck:
+      # Enable checking for kitlog logger
+      # default: false
+      kitlog: true
+
+      # Enable checking for klog logger
+      # default: false
+      klog: true
+
+      # Enable checking for logr logger
+      # default: false
+      logr: true
+
+      # Enable checking for slog logger
+      # default: true
+      slog: true
+
+      # Enable checking for zap logger
+      # default: true
+      zap: true
+
+      # Require string keys in logger calls
+      # default: false
+      require-string-key: true
+
+      # Disallow printf-like formatting in logger calls
+      # default: false
+      no-printf-like: true
+
+    # =======================================================================
+    # Testing
+    # =======================================================================
+
+    # paralleltest - Detects missing usage of t.Parallel() in tests
+    paralleltest:
+      # Whether to ignore missing calls to t.Parallel in test functions
+      # default: false
+      ignore-missing: false
+
+      # Whether to ignore missing calls to t.Parallel in subtests
+      # default: false
+      ignore-missing-subtests: false
+
+    # thelper - Detects test helpers which do not start with t.Helper()
+    thelper:
+      test:
+        # Check that t.Helper() is the first statement in test helpers
+        # default: true
+        begin: true
+      benchmark:
+        # Check that b.Helper() is the first statement in benchmark helpers
+        # default: true
+        begin: true
+      tb:
+        # Check that tb.Helper() is the first statement in tb helpers
+        # default: true
+        begin: true
+      fuzz:
+        # Check that f.Helper() is the first statement in fuzz helpers
+        # default: true
+        begin: true
+
+    # testpackage - Makes you use a separate _test package
+    testpackage:
+      # Packages to allow in test files
+      allow-packages: [main]
+
+      # Regexp for files to skip
+      skip-regexp: "(export|internal)_test\\.go"
+
+    # testifylint - Checks usage of github.com/stretchr/testify
+    testifylint:
+      # Enable all available checks
+      # default: false
+      enable-all: true
+
+    # =======================================================================
+    # Dependencies
+    # =======================================================================
+
+    # depguard - Checks if package imports are in a list of acceptable packages
+    depguard:
+      rules:
+        deprecated:
+          files: ["$all"]
+          deny:
+            - pkg: github.com/golang/protobuf
+              desc: "Use google.golang.org/protobuf instead"
+            - pkg: github.com/pkg/errors
+              desc: "Use stdlib errors + fmt.Errorf with %w"
+            - pkg: github.com/satori/go.uuid
+              desc: "Use github.com/google/uuid instead"
+        non-test:
+          files: ["!$test"]
+          deny:
+            - pkg: math/rand$
+              desc: "Use math/rand/v2 instead"
+
+    # =======================================================================
+    # Miscellaneous strict settings
+    # =======================================================================
+
+    # lll - Reports long lines
+    lll:
+      # Maximum line length
+      # default: 120
+      line-length: 120
+
+      # Tab characters count as this many spaces
+      # default: 1
+      tab-width: 4
+
+    # dogsled - Checks assignments with too many blank identifiers
+    dogsled:
+      # Maximum number of blank identifiers in an assignment
+      # default: 2
+      max-blank-identifiers: 2
+
+    # makezero - Find slice declarations with non-zero initial length
+    makezero:
+      # Whether to report all slice make() calls, not just those in loops
+      # default: false
+      always: true
+
+    # copyloopvar - Detects places where loop variables are copied
+    copyloopvar:
+      # Check for aliased loop variables
+      # default: false
+      check-alias: true
+
+    # perfsprint - Checks that fmt.Sprintf can be replaced with a faster alternative
+    perfsprint:
+      # Do not optimize string concatenation (may reduce readability)
+      # default: true
+      strconcat: false
+
+      # Optimize int to string conversions
+      # default: true
+      int-conversion: true
+
+      # Optimize err.Error() calls
+      # default: false
+      err-error: true
+
+      # Optimize fmt.Errorf calls
+      # default: true
+      errorf: true
+
+      # Optimize single-argument fmt.Sprintf calls
+      # default: true
+      sprintf1: true
+
+    # usestdlibvars - Detect the possibility to use variables/constants from stdlib
+    usestdlibvars:
+      # Suggest using http.MethodXxx
+      # default: true
+      http-method: true
+
+      # Suggest using http.StatusXxx
+      # default: true
+      http-status-code: true
+
+      # Suggest using time.Weekday.String()
+      # default: false
+      time-weekday: true
+
+      # Suggest using time.Month.String()
+      # default: false
+      time-month: true
+
+      # Suggest using time.Layout
+      # default: false
+      time-layout: true
+
+      # Suggest using crypto.Hash.String()
+      # default: false
+      crypto-hash: true
+
+      # Suggest using rpc.DefaultXXPath
+      # default: false
+      default-rpc-path: true
+
+      # Suggest using sql.LevelXxx.String()
+      # default: false
+      sql-isolation-level: true
+
+      # Suggest using tls.SignatureScheme.String()
+      # default: false
+      tls-signature-scheme: true
+
+      # Suggest using constant.Kind.String()
+      # default: false
+      constant-kind: true
+
+    # fatcontext - Detects nested contexts in loops and function literals
+    fatcontext:
+      # Check for context stored in struct pointers
+      # default: false
+      check-struct-pointers: true
+
+    # whitespace - Checks for unnecessary newlines at the start and end of functions
+    whitespace:
+      # Check for multi-line if statements opening with a newline
+      # default: false
+      multi-if: true
+
+      # Check for multi-line functions opening with a newline
+      # default: false
+      multi-func: true
+
+    # nlreturn - Checks for a new line before return and branch statements
+    nlreturn:
+      # Number of statements inside a block before requiring a newline before return
+      # default: 1
+      block-size: 2
+
+    # godox - Detects FIXME, TODO and other keywords inside comments
+    godox:
+      # Keywords to flag in comments
+      keywords: [TODO, FIXME, BUG, HACK, XXX, OPTIMIZE]
+
+    # forbidigo - Forbids specific identifiers
+    forbidigo:
+      forbid:
+        - pattern: "^(fmt\\.Print(|f|ln)|print(|ln))$"
+          msg: "Use structured logging instead of fmt.Print"
+
+      # Whether to analyze types in addition to syntax
+      # default: false
+      analyze-types: true
+
+    # tagliatelle - Checks struct tags conform to naming conventions
+    tagliatelle:
+      case:
+        # Use the field name as a basis for the tag check
+        # default: false
+        use-field-name: true
+        rules:
+          json: snake   # JSON tags should be snake_case
+          yaml: snake   # YAML tags should be snake_case
+          xml: camel    # XML tags should be camelCase
+          bson: camel   # BSON tags should be camelCase
+
+    # grouper - Analyze expression groups
+    grouper:
+      # Require const declarations to be grouped
+      # default: false
+      const-require-grouping: true
+
+      # Require a single import declaration
+      # default: false
+      import-require-single-import: true
+
+      # Require import declarations to be grouped
+      # default: false
+      import-require-grouping: true
+
+      # Require type declarations to be grouped
+      # default: false
+      type-require-grouping: true
+
+      # Require var declarations to be grouped
+      # default: false
+      var-require-grouping: true
+
+    # gomoddirectives - Manage the use of replace, retract, and excludes in go.mod
+    gomoddirectives:
+      # Allow local replace directives
+      # default: false
+      replace-local: true
+
+      # Allowed replace modules (empty = none allowed)
+      replace-allow-list: []
+
+    # funcorder - Checks the order of functions, methods, and constructors
+    funcorder:
+      # Check that constructors come before other methods
+      # default: true
+      constructor: true
+
+      # Check that struct methods are grouped together
+      # default: true
+      struct-method: true
+
+    # embeddedstructfieldcheck - Embedded types should be at the top of field list
+    embeddedstructfieldcheck:
+      # Forbid embedding sync.Mutex (use a field instead)
+      # default: false
+      forbid-mutex: true
+
+      # Require an empty line after embedded fields
+      # default: false
+      empty-line: true
+
+    # reassign - Checks that package variables are not reassigned
+    reassign:
+      # Patterns of package variables to check
+      # default: [".*"]
+      patterns: [".*"]
+
+    # gochecksumtype - Run exhaustiveness checks on Go "sum types"
+    gochecksumtype:
+      # Whether a default case satisfies exhaustiveness
+      # default: false
+      default-signifies-exhaustive: false
+
+      # Include shared interfaces in exhaustiveness checks
+      # default: false
+      include-shared-interfaces: true
+
+    # decorder - Check declaration order and count of types, constants, variables and functions
+    decorder:
+      # Required order of declarations
+      dec-order: [type, const, var, func]
+
+      # Disable declaration order check
+      # default: true
+      disable-dec-order-check: false
+
+      # Disable init function must be first check
+      # default: true
+      disable-init-func-first-check: false
+
+      # Disable declaration number check
+      # default: true
+      disable-dec-num-check: false
+
+    # dupword - Checks for duplicate words in the source code
+    dupword:
+      # Keywords to check for duplicates
+      keywords: [the, and, a, or, is]
+
+  # =========================================================================
+  # EXCLUSIONS — essential even in strict configs
+  # =========================================================================
+  exclusions:
+    # How to handle generated files: strict, lax, or disable
+    # default: strict
+    generated: strict
+
+    # Warn about unused exclusion rules
+    # default: false
+    warn-unused: true
+
+    # Built-in exclusion presets
+    presets:
+      - std-error-handling      # Standard error handling patterns
+      - common-false-positives  # Common false positive exclusions
+
+    rules:
+      # --- Relax linting in test files ---
+      - path: '_test\.go'
+        linters:
+          - bodyclose         # Test HTTP clients don't need body.Close()
+          - dupl              # Test code often has intentional duplication
+          - errcheck          # Error checking in tests is often less strict
+          - funlen            # Test functions can be long due to table-driven tests
+          - goconst           # Test constants are often repeated intentionally
+          - gocognit          # Test complexity is acceptable
+          - gocyclo           # Test cyclomatic complexity is acceptable
+          - gosec             # Security checks in test code are less critical
+          - noctx             # Test HTTP calls don't always need context
+          - wrapcheck         # Test error wrapping is less important
+          - exhaustruct       # Test structs don't need all fields initialized
+          - varnamelen        # Short variable names are common in tests
+          - gochecknoglobals  # Global variables in tests are acceptable
+          - containedctx      # Context in structs is common in test helpers
+          - mnd               # Magic numbers are common in test data
+
+      # Allow long go:generate comment lines
+      - linters: [lll]
+        source: "^//go:generate "
+
+      # Allow dot imports in test files (common for testing DSLs)
+      - path: '_test\.go'
+        text: "should not use dot imports"
+        linters: [revive]
+
+    # Paths to exclude from linting entirely
+    paths:
+      - "third_party$"
+      - "vendor$"
+      - "testdata$"
+      - "\\.pb\\.go$"       # Protocol buffer generated files
+      - "\\.gen\\.go$"      # Code-generated files
+      - "_generated\\.go$"  # Generated file convention

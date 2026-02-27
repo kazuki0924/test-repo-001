@@ -1,0 +1,156 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# CI checks for YAML files
+# ---
+# YAMLファイルのCIチェック
+
+name: 406-ci-yaml
+
+run-name: ci-yaml
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - stg
+      - prod
+    paths:
+      - "**/*.yml"
+      - "**/*.yaml"
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+env:
+  # * NOTE: These are for suppressing warnings in the editor(They are overridden in the "Setup tool versions" step):
+  ACTIONLINT_VERSION: noop
+  ACTION_VALIDATOR_VERSION: noop
+
+jobs:
+  eslint:
+    name: eslint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Setup pnpm
+        uses: ./.github/actions/setup/pnpm
+
+      - name: Setup node
+        uses: ./.github/actions/setup/node
+
+      - name: Install ESLint and it's plugins
+        run: |
+          pnpm add --global "eslint@${ESLINT_VERSION}"
+          pnpm install
+
+      - name: Run ESLint
+        run: |
+          eslint .
+
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Cache actionlint
+        id: cache-actionlint
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.local/bin/actionlint
+          key: ${{ runner.os }}-actionlint-${{ env.ACTIONLINT_VERSION }}
+
+      - name: Install actionlint
+        if: steps.cache-actionlint.outputs.cache-hit != 'true'
+        env:
+          ACTIONLINT_VERSION: ${{ env.ACTIONLINT_VERSION }}
+        run: |
+          BINARY_NAME="actionlint"
+          REPOSITORY_NAME="rhysd/actionlint"
+          TAG_NAME="v${ACTIONLINT_VERSION}"
+          TARGETARCH="$(dpkg --print-architecture)"
+          RELEASE_FILE_NAME_WO_EXTENSION="${BINARY_NAME}_${ACTIONLINT_VERSION}_linux_${TARGETARCH}"
+          RELEASE_FILE_NAME="${RELEASE_FILE_NAME_WO_EXTENSION}.tar.gz"
+          wget --progress=dot:giga "https://github.com/${REPOSITORY_NAME}/releases/download/${TAG_NAME}/${RELEASE_FILE_NAME}"
+          tar -zxvf "${RELEASE_FILE_NAME}"
+          install -v -m 0755 "${BINARY_NAME}" ~/.local/bin
+
+      - name: Run actionlint
+        run: |
+          actionlint -color
+
+  action-validator:
+    name: action-validator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+
+      - name: Setup path
+        uses: ./.github/actions/setup/path
+
+      - name: Setup tool versions
+        uses: ./.github/actions/setup/tool-versions
+
+      - name: Cache action-validator
+        id: cache-action-validator
+        uses: actions/cache@v5.0.3
+        with:
+          path: ~/.local/bin/action-validator
+          key: ${{ runner.os }}-action-validator-${{ env.ACTION_VALIDATOR_VERSION }}
+
+      - name: Install action-validator
+        if: steps.cache-action-validator.outputs.cache-hit != 'true'
+        env:
+          ACTION_VALIDATOR_VERSION: ${{ env.ACTION_VALIDATOR_VERSION }}
+        run: |
+          BINARY_NAME="action-validator"
+          REPOSITORY_NAME="mpalmer/action-validator"
+          TAG_NAME="v${ACTION_VALIDATOR_VERSION}"
+          TARGETARCH="$(dpkg --print-architecture)"
+          RELEASE_FILE_NAME_WO_EXTENSION="${BINARY_NAME}_linux_${TARGETARCH}"
+          RELEASE_FILE_NAME="${RELEASE_FILE_NAME_WO_EXTENSION}"
+          wget --progress=dot:giga "https://github.com/${REPOSITORY_NAME}/releases/download/${TAG_NAME}/${RELEASE_FILE_NAME}"
+          mv -v "${RELEASE_FILE_NAME}" "${BINARY_NAME}"
+          install -v -m 0755 "${BINARY_NAME}" ~/.local/bin
+
+      - name: Run action-validator
+        run: |
+          shopt -s nullglob dotglob globstar
+          find .github/{workflows,actions} -type f -name "*.yml" -not -path ".github/workflows/502-pm-on-issue-typed.yml" -print0 | xargs -0 -I {} action-validator {}

@@ -1,0 +1,22 @@
+# Copy this file to .auto.tfvars and fill in your values
+
+# General
+project_name = "project-a"
+
+# Frontend
+domain_name      = "dev.my-idp-poc-personal.click"
+hosted_zone_name = "my-idp-poc-personal.click"
+
+# Backend (defaults are fine for dev; override as needed)
+vpc_cidr           = "10.0.0.0/16"
+availability_zones = ["ap-northeast-1a", "ap-northeast-1c"]
+container_port     = 8080
+container_cpu      = 256
+container_memory   = 512
+desired_count      = 1
+health_check_path  = "/health"
+
+# Database (defaults are fine for dev; override as needed)
+database_name     = "app"
+db_instance_class = "db.t4g.medium"
+db_instance_count = 1

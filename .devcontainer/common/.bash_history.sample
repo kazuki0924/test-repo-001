@@ -1,0 +1,25 @@
+# ! Manual step required: change the AWS_PROFILE and AWS_SSO_ROLE variables according to the project's AWS SSO setup
+git config --global push.autoSetupRemote true
+git config --global pull.rebase true
+sudo sh -c 'grep -qF "host.docker.internal" /etc/hosts || echo "127.0.0.1 host.docker.internal" >> /etc/hosts'
+sops encrypt secrets.sops.yml > secrets.sops.enc.yml
+sops decrypt secrets.sops.enc.yml > secrets.sops.yml
+docker stop $(docker ps -aq) && docker rm $(docker ps -aq) && docker volume rm $(docker volume ls -q) && docker builder prune
+cd -
+cd "${PROJECT_ROOT}"
+gh login
+git reset --soft HEAD~1
+git reset --hard origin/$(git branch --show-current)
+git switch -
+git push --force-with-lease --force-if-includes
+git rebase --interactive --root
+aws sso login
+aws sts get-caller-identity --query Account --output text
+aws account get-account-information --query "AccountName" --output text
+source ~/.bashrc
+git add --all && git commit --amend --no-edit && git push --force-with-lease --force-if-includes
+git add --all && git commit -m "feat: temp - rebase fixup later" --no-verify && git push
+export AWS_PROFILE="platform" && aws sso login
+export AWS_PROFILE="project-a-dev" && aws sso login
+aws configure --profile management
+export AWS_PROFILE="management"

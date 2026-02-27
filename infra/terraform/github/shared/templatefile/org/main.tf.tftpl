@@ -1,0 +1,16 @@
+module "org" {
+  source = "../../../modules/org"
+
+  common  = var.common
+  secrets = var.secrets
+  is_ci   = var.is_ci
+  is_test = var.is_test
+
+  organization               = var.organization
+  github_enterprise          = var.github_enterprise
+  teams                      = var.teams
+  org_github_actions         = var.org_github_actions
+  org_github_actions_secrets = var.org_github_actions_secrets
+  org_workflow_permissions   = var.org_workflow_permissions
+  org_rulesets               = var.org_rulesets
+}

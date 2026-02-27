@@ -1,0 +1,26 @@
+[
+  {
+    "data": {
+      "repository": {
+        "issue": {
+          "projectItems": {
+            "pageInfo": {
+              "hasNextPage": false,
+              "endCursor": "MQ"
+            },
+            "nodes": [
+              {
+                "id": "PVTI_lADOBNoyCc4A2cvEzgZviMU",
+                "project": {
+                  "title": "platform",
+                  "closed": false,
+                  "id": "PVT_kwDOBNoyCc4A2cvE"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-issue-config.json
+
+blank_issues_enabled: false
+
+contact_links:
+  - name: Platform Teamへの問い合わせ
+    url: https://app.slack.com/client/T7SUXH3HD/C07S8KZCV1C
+    about: Platform Teamへの問い合わせはこちらでお願いします

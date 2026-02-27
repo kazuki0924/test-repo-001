@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-issue-forms.json
+
+# refs:
+#  - Docs:
+#    - GitHub: Syntax for issue forms
+#      - https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms
+#    - GitHub: Syntax for GitHub's form schema
+#      - https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema
+#    - GitHub: Basic writing and formatting syntax: Alerts
+#      - https://docs.github.com/ja/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts
+#  - 参考にしたIssue Templates:
+#    - opentofu issue templates:
+#      - https://github.com/opentofu/opentofu/blob/main/.github/ISSUE_TEMPLATE/feature_request.yml
+
+name: Stream-Aligned TeamのSREとしてのタスクのIcebox
+
+title: "<Stream-Aligned Team名>: <案>"
+
+description: Stream-Aligned TeamのSREとしての作業チケット化候補の案のためのIssueテンプレート
+
+labels:
+  - stream-aligned-team
+
+projects:
+  - idp
+
+assignees:
+  - showmurai
+
+# .github/workflows/301-orgs-issues-create-recommended-types.ymlでIssue type: Iceboxが作成されている前提
+type: Icebox
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issueタイトル例:
+
+        - `project: dev4環境の作成`
+        - `開発全体: GitHub Copilot Enterpriseへの移行`
+
+  - type: markdown
+    attributes:
+      value: |
+        Stream-Aligned TeamのSREとしてのIceboxチケット用のIssueテンプレート
+
+        #### はじめに
+
+        - titleは`<所属するチーム名>: <依頼内容>`に変更してください
+        - 開発全体の場合は`開発全体`としてください
+        - SRE Taskチケットとは: Stream-Aligned TeamのSREが行うタスク
+          - e.g. IDPの最新IaCテンプレートの適応、IaC改修の一時対応、など
+        - SRE Task Iceboxチケットとは: SRE Taskチケットの草案。将来的にやる可能性のある作業、など
+          - e.g. 新しいツールの検証、GitHub Organizationの新しい設定の検証、など
+        - SRE Task Iceboxチケットの対象ではないもの:
+          - `project-a`repositoryに新しく変更を加える作業：`IDP Icebox`、`IDP Feature`、`IDP Docs`Issueテンプレートを使用してください
+
+  - type: textarea
+    id: task
+    attributes:
+      label: 概要
+      description: 案の概要を記載してください
+      placeholder: 案の概要を記載してください
+      value: |
+        <!-- 概要を記載してください -->
+
+        ### やりたいこと
+
+        - [ ] その1
+    validations:
+      required: true
+
+  - type: textarea
+    id: alerts
+    attributes:
+      label: Alerts
+      description: アラートの表示(必要に応じて追記してください)
+      placeholder: アラートの表示(必要に応じて追記してください)
+      value: |
+        > [!IMPORTANT]
+        > Taskを開始する際はIssue Typeを`Task`に変える、またはこのIssueを閉じて新規にSRE Task Issueを作成してください
+        <!-- その他、IMPORTANTに追記することがある場合はここに記載してください -->
+
+        > [!TIP]
+        > `期日(Due Date)`、`緊急度(Urgency Level)`、`要求レベル(Requirements Level)`はIssue画面右側のProjectsフィールドで設定が可能です
+        <!-- その他、TIPに追記することがある場合はここに記載してください -->
+
+        <!-- 以下のアラート群は記載例です。使う場合はコメントインしてください。
+        > [!NOTE]
+        > 留意点など
+
+        > [!IMPORTANT]
+        > 要確認事項など
+
+        > [!WARNING]
+        > 注意事項など
+
+        > [!CAUTION]
+        > 絶対にやってはいけないことなど
+        -->
+    validations:
+      required: false

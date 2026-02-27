@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+# Creates Slack notification channels for the project
+# Idempotent: skips creation if the channel already exists (name_taken)
+# ---
+# プロジェクトのSlack通知チャンネルを作成する
+# 冪等性: チャンネルが既に存在する場合はスキップする(name_taken)
+
+name: 605-orgs-slack-create-channels
+
+run-name: orgs-slack-create-channels
+
+on:
+  workflow_dispatch: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+jobs:
+  create-slack-channels:
+    name: create-slack-channels
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # --- project-cd-prod ---
+
+      - name: Create 'project-cd-prod' Slack channel
+        id: create-project-cd-prod
+        continue-on-error: true
+        uses: slackapi/slack-github-action@91efab103c0de0a537f72a35f6b8cda0ee76bf0a # v2.1.1
+        with:
+          method: conversations.create
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload: |
+            name: project-cd-prod
+
+      - name: Set purpose for 'project-cd-prod' Slack channel
+        if: steps.create-project-cd-prod.outputs.ok == 'true'
+        uses: slackapi/slack-github-action@91efab103c0de0a537f72a35f6b8cda0ee76bf0a # v2.1.1
+        with:
+          method: conversations.setPurpose
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload: |
+            channel: ${{ steps.create-project-cd-prod.outputs.channel_id }}
+            purpose: Production CD deployment notifications
+
+      # --- project-cd-non-prod ---
+      - name: Create 'project-cd-non-prod' Slack channel
+        id: create-project-cd-non-prod
+        continue-on-error: true
+        uses: slackapi/slack-github-action@91efab103c0de0a537f72a35f6b8cda0ee76bf0a # v2.1.1
+        with:
+          method: conversations.create
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload: |
+            name: project-cd-non-prod
+
+      - name: Set purpose for 'project-cd-non-prod' Slack channel
+        if: steps.create-project-cd-non-prod.outputs.ok == 'true'
+        uses: slackapi/slack-github-action@91efab103c0de0a537f72a35f6b8cda0ee76bf0a # v2.1.1
+        with:
+          method: conversations.setPurpose
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload: |
+            channel: ${{ steps.create-project-cd-non-prod.outputs.channel_id }}
+            purpose: Non-production CD deployment notifications
+
+      # --- project-alerts-critical-prod ---
+      - name: Create 'project-alerts-critical-prod' Slack channel
+        id: create-project-alerts-critical-prod
+        continue-on-error: true
+        uses: slackapi/slack-github-action@91efab103c0de0a537f72a35f6b8cda0ee76bf0a # v2.1.1
+        with:
+          method: conversations.create
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload: |
+            name: project-alerts-critical-prod
+
+      - name: Set purpose for 'project-alerts-critical-prod' Slack channel
+        if: steps.create-project-alerts-critical-prod.outputs.ok == 'true'
+        uses: slackapi/slack-github-action@91efab103c0de0a537f72a35f6b8cda0ee76bf0a # v2.1.1
+        with:
+          method: conversations.setPurpose
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload: |
+            channel: ${{ steps.create-project-alerts-critical-prod.outputs.channel_id }}
+            purpose: Critical production alerts
+
+      # --- project-alerts-non-critical-prod ---
+      - name: Create 'project-alerts-non-critical-prod' Slack channel
+        id: create-project-alerts-non-critical-prod
+        continue-on-error: true
+        uses: slackapi/slack-github-action@91efab103c0de0a537f72a35f6b8cda0ee76bf0a # v2.1.1
+        with:
+          method: conversations.create
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload: |
+            name: project-alerts-non-critical-prod
+
+      - name: Set purpose for 'project-alerts-non-critical-prod' Slack channel
+        if: steps.create-project-alerts-non-critical-prod.outputs.ok == 'true'
+        uses: slackapi/slack-github-action@91efab103c0de0a537f72a35f6b8cda0ee76bf0a # v2.1.1
+        with:
+          method: conversations.setPurpose
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload: |
+            channel: ${{ steps.create-project-alerts-non-critical-prod.outputs.channel_id }}
+            purpose: Non-critical production alerts
